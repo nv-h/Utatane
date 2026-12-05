@@ -158,6 +158,18 @@ GDI は usWinAscent / usWinDescent（800 / 200）の外側を描かないため�
 生成したフォントの版どうし（例: 変更前・今回・`--ttf-hinting` 版）を、GDI の描画（グレースケール / ClearType、サイズ別、差分つき）・ブラウザーの描画・字形が変わった文字で比べる HTML を作ります。
 `uv run python analysis/compare_builds_report.py --variant 変更前=<dir> --variant 今回=<dir> --output tmp/compare/compare.html`
 
+### 版ごとの差分（`analysis/version_diff_report.py`）
+並べた版の隣どうし（例: v1.2.1 → v1.3.2 → 今回）を比べ、入力できる文字の変化を「変更の意味」と「確認の優先度」ごとにまとめた HTML を作ります（`tmp/version-diff/version_diff.html`）。
+- 変更の意味は、旧と新の輪郭・送り幅・セルや win の範囲との関係から判定します（例: win からはみ出していた文字が等倍に縮んで収まった →「Windows で欠けないよう縮めた」）。セルや win からはみ出すようになった、送り幅が方針と合わなくなった、文字が消えた、は「退行の疑い」として分けます
+- 優先度: 高 = 退行の疑い、または ASCII・Shift_JIS で表せる文字の見た目・送り幅の変化 / 中 = そのほかの入力できる文字の変化・追加 / 低 = 見た目の変わらない変更・代替字形・使われないグリフ
+- 分類ごとに「主な変化のパターン」（例: 送り幅 1000→500、左へ約25）と字数、旧・新・重ね合わせの図を出します。フォント全体の値（行の高さ・xAvgCharWidth・head の範囲など）の変化と、`--ref` を渡したときは間のコミットも出します
+- 過去の版のフォントは `analysis/build_version.py` で git の参照から作れます（`tmp/versions/<参照>/`。git 管理外のソースフォントは今の `sourceFonts/` から補います）
+
+```bash
+uv run python analysis/build_version.py Utatane_v1.3.2
+uv run python analysis/version_diff_report.py     --version v1.2.1=dist/Utatane_v1.2.1 --version v1.3.2=tmp/versions/Utatane_v1.3.2 --version 今回=dist     --ref v1.2.1=Utatane_v1.2.1 --ref v1.3.2=Utatane_v1.3.2 --ref 今回=HEAD
+```
+
 ### デバッグモード
 `DEBUG = True`に設定すると:
 - 中間ファイル（`.sfd`, `.ttx`）が保持されます
