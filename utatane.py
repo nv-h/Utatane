@@ -180,21 +180,27 @@ def timestamped_log(message):
 def improved_width_adjustment(glyph, target_width):
     """元の手法を拡張した安全な幅調整（ベアリング比率保持）"""
     if glyph.width != target_width:
-        # 現在のベアリング比率を保持
-        total_bearing = glyph.left_side_bearing + glyph.right_side_bearing
-        if total_bearing > 0:
-            left_ratio = glyph.left_side_bearing / total_bearing
-        else:
-            # ベアリングがゼロまたは負の場合は均等分散
-            left_ratio = 0.5
-
-        # 幅差分をベアリングに配分
+        left_bearing = glyph.left_side_bearing
+        right_bearing = glyph.right_side_bearing
+        total_bearing = left_bearing + right_bearing
         width_diff = target_width - glyph.width
         new_total_bearing = total_bearing + width_diff
 
-        # 新しいベアリング値を計算（整数丸め）
-        new_left_bearing = int(new_total_bearing * left_ratio)
-        new_right_bearing = int(new_total_bearing * (1 - left_ratio))
+        if left_bearing >= 0 and right_bearing >= 0 and total_bearing > 0:
+            # 現在のベアリング比率を保持
+            left_ratio = left_bearing / total_bearing
+            new_left_bearing = int(new_total_bearing * left_ratio)
+            new_right_bearing = int(new_total_bearing * (1 - left_ratio))
+        elif total_bearing > 0:
+            # 片方の余白が負のときは比率が 0〜1 の外に出て、合計がほぼ 0 だとグリフが
+            # セルの遠くへ飛ぶ（例: 左 -97 / 右 101 で比率 -26.7）。
+            # 幅の増減を左右に半分ずつ配り、セルの中での位置を保つ
+            new_left_bearing = int(left_bearing + width_diff / 2)
+            new_right_bearing = int(new_total_bearing - new_left_bearing)
+        else:
+            # ベアリングの合計がゼロまたは負の場合は均等分散
+            new_left_bearing = int(new_total_bearing * 0.5)
+            new_right_bearing = int(new_total_bearing * 0.5)
 
         # メトリクスを直接設定（transformは使用しない）
         glyph.left_side_bearing = new_left_bearing
@@ -291,24 +297,31 @@ def apply_width_policy(font, mplus_cells, latin_codepoints):
         if not glyph.isWorthOutputting():
             continue
         codepoints = tuple(unicode_mappings(glyph))
+        if not codepoints:
+            continue
         widths = {expected_cells(codepoint, mplus_cells) for codepoint in codepoints}
         widths.discard(None)
-        if not widths:
-            continue
         if len(widths) > 1:
             raise ValueError(
                 f"Conflicting advances for {glyph.glyphname}: {codepoints}"
             )
 
-        target = widths.pop() * (WIDTH // 2)
         x_min, _, x_max, _ = glyph.boundingBox()
         # Existing Ubuntu Mono overhang is part of its typography. Correct
-        # halfwidth Japanese-source glyphs that would paint into a neighbor.
-        overhang = (
-            target == WIDTH // 2
-            and not any(codepoint in latin_codepoints for codepoint in codepoints)
-            and (x_min < 0 or x_max > target)
-        )
+        # Japanese-source glyphs that would paint into a neighbor.
+        latin = any(codepoint in latin_codepoints for codepoint in codepoints)
+        if widths:
+            target = widths.pop() * (WIDTH // 2)
+            overhang = (
+                target == WIDTH // 2 and not latin and (x_min < 0 or x_max > target)
+            )
+        elif latin or glyph.width == 0:
+            continue
+        else:
+            # No width policy (e.g. ambiguous-width symbols missing from M+):
+            # keep the advance, but still fit an overhanging outline (≦ ≧ ⋀ ...).
+            target = glyph.width
+            overhang = x_min < 0 or x_max > target
         if glyph.width != target or overhang:
             pending.append((glyph, codepoints, target, x_min, x_max))
 

@@ -135,6 +135,11 @@ python test/font_compare.py --visual -f1 v1.2.1_Utatane-Regular -f2 v1.3.0_Utata
 ### 迷子の点（`remove_degenerate_contours()`）
 `YasashisaGothicBold-V2_-30.ttf` には、作成時の FontForge の Change Weight（-30）で残った1点だけの輪郭が約7万5千個あります（元の `YasashisaGothicBold-V2.ttf` には無い。同じ処理で再現する）。描画はされませんが、グリフの範囲を押し広げ、ファイルを大きくするため、和文の取り込み時と後処理で取り除いています。
 
+### 幅の調整とセルからのはみ出し
+- `improved_width_adjustment()`: やさしさゴシックの字形を半角・全角の幅にするとき、左右の余白を元の比率で配る。片方の余白が負のときは比率が 0〜1 の外に出てグリフが遠くへ飛ぶので、幅の増減を左右に半分ずつ配る
+- `apply_width_policy()`: 送り幅を `width_policy.expected_cells()` の方針に合わせる。方針が無い文字（東アジアの幅が A で M+ に無い ≦ ≧ など）も、ラテン文字以外で輪郭がセルからはみ出すものは、92% に縮めてセルの中央に収め直す（Ubuntu Mono 由来のはみ出しは意図したものなので残す）
+- はみ出しの一覧と head の字面範囲（GDI の tmMaxCharWidth になる）は `uv run python analysis/cell_overflow_report.py`（`tmp/cell-overflow/cell_overflow.html`）で確認できます
+
 ### xAvgCharWidth修正（`fix_xAvgCharWidth()`）
 OS/2 の xAvgCharWidth を、`ttx`コマンドで半角幅（500）に書き換えます。`ttx`が失敗した場合はその場でエラーになります。
 Windows の GDI は、日本語フォントで xAvgCharWidth が半角幅でないと、Shift_JIS で2バイトになる文字（かな・漢字、罫線・±・× など）をすべて xAvgCharWidth の2倍の幅で送るためです（500 にすると hmtx どおりに並ぶ）。FontForge が書く値は約870、以前コピーしていたやさしさゴシックの値は 463 / 510 で、どちらも GDI で間隔がずれます。
@@ -155,6 +160,7 @@ GDI は usWinAscent / usWinDescent（800 / 200）の外側を描かないため�
 
 ## ファイル構造
 - `utatane.py`: メインのフォント生成スクリプト
+- `width_policy.py`: 文字ごとの送り幅（セル数）の方針
 - `sourceFonts/`: ソースフォントファイル
 - `dist/`: 生成されたフォントの出力先
 - `tmp/`: 一時ファイル保存先
