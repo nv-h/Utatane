@@ -122,6 +122,9 @@ FIT_WIN_METRICS = "--no-fit-win-metrics" not in sys.argv[1:]
 # TrueType のヒンティング命令を自動生成して付ける（既定は付けない。従来の配布フォントも命令なし）。
 # True にするか、コマンドライン引数に --ttf-hinting を付けると有効になる。
 TTF_HINTING = "--ttf-hinting" in sys.argv[1:]
+# 文字からも置換からも届かないグリフを、生成後に取り除く（prune_unused_glyphs.py）。
+# False にするか、コマンドライン引数に --keep-unused-glyphs を付けると残す。
+PRUNE_UNUSED_GLYPHS = "--keep-unused-glyphs" not in sys.argv[1:]
 # 縮めた後の丸めやヒンティングで端が1〜2単位はみ出すので、範囲の内側に少し余裕を取る
 FIT_MARGIN = 4
 # これ以下の大きさ（縦横とも）の輪郭は描画に寄与しないので取り除く（16pxで約0.03px）
@@ -885,6 +888,18 @@ def run_ttx(*args):
     subprocess.run([shutil.which("ttx"), *args], check=True)
 
 
+def prune_unused_glyphs(_dst_ttf):
+    """どこからも使われないグリフを取り除く（fontTools の subset を使う）
+
+    fontTools は FontForge の Python には無いので、ttx と同じ場所（uv の仮想環境）の
+    Python で prune_unused_glyphs.py を実行する。
+    """
+    deco_print(f"prune unused glyphs: {_dst_ttf}")
+    scripts = os.path.dirname(shutil.which("ttx"))
+    python = shutil.which("python", path=scripts)
+    subprocess.run([python, "./prune_unused_glyphs.py", _dst_ttf], check=True)
+
+
 def fix_xAvgCharWidth(_dst_ttf):
     """OS/2 の xAvgCharWidth を半角幅（WIDTH // 2 = 500）にする
     require: fontToolsのttx (`uv sync` でインストールし、`uv run` 経由で実行する)
@@ -970,6 +985,8 @@ def build_font(_f, mplus_cells):
     target_font.generate(fontpath)
     target_font.close()
 
+    if PRUNE_UNUSED_GLYPHS:
+        prune_unused_glyphs(fontpath)
     fix_xAvgCharWidth(fontpath)
 
     deco_print("Generate {} completed.".format(_f.get("name")))
