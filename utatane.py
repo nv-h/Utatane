@@ -968,13 +968,15 @@ def build_font(_f, mplus_cells):
     # target_font = emdash_to_broken_dash(target_font) # あまり必要性を感じないので削除
     # 全角をいじるのはマージ前に行う
 
-    apply_width_policy(target_font, mplus_cells, latin_codepoints)
-    match_angle_bracket_outlines(target_font)
+    # win の範囲への縮小（等倍）を先に行い、縮めた後の輪郭でセルからのはみ出しを判定する。
+    # 逆の順だと、セルに収めた（横に縮めた）字形をさらに等倍に縮め、横幅が二重に縮む（Å など）
     if FIT_WIN_METRICS:
         shrunk = fit_within_win_metrics(target_font)
         indent_print(f"fit {len(shrunk)} glyphs within win ascent/descent")
     else:
         indent_print("skip fitting glyphs within win ascent/descent")
+    apply_width_policy(target_font, mplus_cells, latin_codepoints)
+    match_angle_bracket_outlines(target_font)
     target_font = post_process(target_font)
     position_latin_above_marks(target_font)
 
