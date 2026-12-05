@@ -6,6 +6,7 @@
   - 文字ごとの変化（旧・新・重ね合わせの図、変化の量、意図の説明）
   - 文字から届かないグリフ（GSUB の代替字形・使われないグリフ）の増減
   - --ref で git の参照を渡したときは、その間のコミット
+  - --notes でリリースノートを渡したときは、その本文
 
 変更の意味は、旧と新の輪郭・送り幅・セルや win の範囲との関係から判定する
 （例: win からはみ出していた文字が等倍に縮んで収まった → 「Windows で欠けないよう縮めた」）。
@@ -25,6 +26,7 @@
         --ref v1.2.1=Utatane_v1.2.1 --ref master=master --ref 今回=HEAD \\
         --output tmp/version-diff/version_diff.html
 過去の版のフォントは analysis/build_version.py で git の参照から作れる。
+GitHub のリリースどうしを比べるときは analysis/release_diff_report.py を使う。
 """
 
 import argparse
@@ -59,6 +61,13 @@ INVISIBLE = 0.02  # 塗りの差（格子の点の割合）がこれ未満なら
 EXPLAINED = 0.05  # 移動・拡大縮小で説明できるとみなす塗りの差
 MAX_CARDS = 150  # 分類ごと・ウェイトごとに図を出す最大数（残りは文字だけ並べる）
 DEGENERATE_SIZE = 2
+BLANK_CATEGORIES = {
+    "Zs",
+    "Zl",
+    "Zp",
+    "Cc",
+    "Cf",
+}  # 輪郭が無いのが正しい文字（空白・制御文字）
 
 
 # ---------------------------------------------------------------- 輪郭
@@ -307,6 +316,13 @@ CATEGORIES = [
         "bad",
     ),
     Category(
+        "removed_blank",
+        "輪郭の無い文字を外した",
+        "前の版では cmap にあったが輪郭が無く、何も描かれなかった文字（空白類を除く）が、cmap から無くなった。"
+        "空白で表示されていたものが、別のフォントで代わりに表示されるようになる。",
+        "fix",
+    ),
+    Category(
         "regress_win",
         "退行の疑い: win の範囲からはみ出すようになった",
         "輪郭が usWinAscent / usWinDescent の外に出るようになった。Windows の GDI では、はみ出した部分が欠けて表示される。",
@@ -480,6 +496,19 @@ def classify(weight, cp, old, new, old_win, new_win, cells):
             "追加",
         )
     if new is None:
+        if old.empty and unicodedata.category(chr(cp)) not in BLANK_CATEGORIES:
+            return Change(
+                weight,
+                cp,
+                "removed_blank",
+                "low",
+                "輪郭の無いグリフだったものが cmap から無くなった",
+                old,
+                None,
+                old_win,
+                new_win,
+                "輪郭の無い文字の削除",
+            )
         return Change(
             weight,
             cp,
@@ -911,7 +940,9 @@ def pattern_table(weight, items, limit=8, samples=60):
     )
 
 
-def pair_section(index, old_label, new_label, results, unencoded, values, log):
+def pair_section(
+    index, old_label, new_label, results, unencoded, values, log, notes=None
+):
     """1組の版の比較"""
     # 表: 変更の意味 × 優先度（ウェイトごと）
     counts = {w: Counter() for w in WEIGHTS}
@@ -1066,9 +1097,18 @@ def pair_section(index, old_label, new_label, results, unencoded, values, log):
             f"<ol class='log'>{items}</ol>"
         )
 
+    notes_html = ""
+    if notes:
+        notes_html = (
+            "<h3>リリースノート</h3>"
+            "<p class='muted'>リリースの説明（GitHub）。下の分類と照らし合わせると、変更の意図がわかる。</p>"
+            f"<div class='notes'>{html.escape(notes)}</div>"
+        )
+
     return f"""
 <section class="pair" data-pair="{index}">
 <h2>{html.escape(old_label)} → {html.escape(new_label)}</h2>
+{notes_html}
 <h3>変更の意味と優先度</h3>
 <p class="muted">数字は選んだウェイトの文字数。押すと、下の一覧をその分類・優先度だけに絞る。</p>
 {matrix}
@@ -1107,6 +1147,12 @@ def main():
         help="ラベル=git の参照（その版のコミット。指定すると間のコミットを出す）",
     )
     parser.add_argument(
+        "--notes",
+        action="append",
+        default=[],
+        help="ラベル=テキストファイル（その版のリリースノート。その版への組に出す）",
+    )
+    parser.add_argument(
         "--output",
         type=Path,
         default=REPO / "tmp" / "version-diff" / "version_diff.html",
@@ -1116,6 +1162,10 @@ def main():
     if len(versions) < 2:
         parser.error("--version を2つ以上指定する")
     refs = dict(tuple(r.split("=", 1)) for r in args.ref)
+    notes = {
+        label: Path(path).read_text(encoding="utf-8")
+        for label, path in (n.split("=", 1) for n in args.notes)
+    }
     cells = mplus_cells()
 
     sections, nav = [], []
@@ -1141,7 +1191,16 @@ def main():
             )
         log = commits(refs.get(old_label), refs.get(new_label))
         sections.append(
-            pair_section(index, old_label, new_label, results, unencoded, values, log)
+            pair_section(
+                index,
+                old_label,
+                new_label,
+                results,
+                unencoded,
+                values,
+                log,
+                notes.get(new_label),
+            )
         )
         high = sum(1 for w in WEIGHTS for c in results[w] if c.priority == "high")
         nav.append(
@@ -1207,6 +1266,7 @@ table.patterns{margin:6px 0;font-size:14px}table.patterns td.num{text-align:righ
 table.patterns td.chars{font-size:16px;word-break:break-all;max-width:760px}table.patterns .pri{margin-right:4px}
 .rest{grid-column:1/-1;font-size:14px;padding:4px 0}.restchars{word-break:break-all;font-size:16px}
 ol.log{background:white;border:1px solid #d8e1df;border-radius:6px;padding:8px 8px 8px 40px}
+.notes{white-space:pre-wrap;background:white;border:1px solid #d8e1df;border-radius:6px;padding:8px 12px;max-width:1100px;font-size:14px}
 ol.log li{margin:3px 0}ol.log .date{color:#52666b;font-size:13px}ol.log pre{white-space:pre-wrap;font-size:13px;margin:4px 0;background:#f3f7f6;padding:6px}
 [hidden]{display:none!important}
 </style>

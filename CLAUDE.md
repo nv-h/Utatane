@@ -164,10 +164,12 @@ GDI は usWinAscent / usWinDescent（800 / 200）の外側を描かないため�
 - 優先度: 高 = 退行の疑い、または ASCII・Shift_JIS で表せる文字の見た目・送り幅の変化 / 中 = そのほかの入力できる文字の変化・追加 / 低 = 見た目の変わらない変更・代替字形・使われないグリフ
 - 分類ごとに「主な変化のパターン」（例: 送り幅 1000→500、左へ約25）と字数、旧・新・重ね合わせの図を出します。フォント全体の値（行の高さ・xAvgCharWidth・head の範囲など）の変化と、`--ref` を渡したときは間のコミットも出します
 - 過去の版のフォントは `analysis/build_version.py` で git の参照から作れます（`tmp/versions/<参照>/`。git 管理外のソースフォントは今の `sourceFonts/` から補います）
+- GitHub で公開したリリースどうしは `analysis/release_diff_report.py` で比べます（`tmp/version-diff/releases.html`）。gh でリリースの添付（.7z / .zip。7-Zip が要る）を `tmp/releases/<タグ>/` に取り出し、公開日の順に隣どうしを比べ、リリースノートも出します。フォントを添付していないリリース（v1.0.7）は飛ばし、そのノートは次の版への組に入れます。`--since <タグ>` で範囲を絞り、`--current 今回=dist` で手元の版を最後に加えます
 
 ```bash
 uv run python analysis/build_version.py Utatane_v1.3.2
 uv run python analysis/version_diff_report.py     --version v1.2.1=dist/Utatane_v1.2.1 --version v1.3.2=tmp/versions/Utatane_v1.3.2 --version 今回=dist     --ref v1.2.1=Utatane_v1.2.1 --ref v1.3.2=Utatane_v1.3.2 --ref 今回=HEAD
+uv run python analysis/release_diff_report.py --current 今回=dist
 ```
 
 ### デバッグモード
