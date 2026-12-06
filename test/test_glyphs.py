@@ -66,13 +66,24 @@ class TestGlyphs(unittest.TestCase):
                         outside.append(describe(g, f"{y_min:.0f}〜{y_max:.0f}"))
                 self.assertEqual([], outside)
 
-    @unittest.expectedFailure
-    def test_outline_within_two_cells(self):
-        """輪郭の幅が全角（1000）に収まる
+    def test_japanese_source_within_cell(self):
+        """やさしさゴシック・M+ 由来（Identity.*）の文字は、輪郭がセル（0〜送り幅）に収まる
 
-        既知の不具合として失敗する: ‱ ∭ ∰ ⨌ は幅が1000を超える。
-        直したら expectedFailure を外す。
+        Ubuntu Mono 由来の字形のはみ出し（ギリシャ文字の気息記号など）は意図したものなので対象外。
         """
+        for name, font in self.fonts.items():
+            with self.subTest(font=name):
+                outside = []
+                for g in encoded_glyphs(font):
+                    if not g.glyphname.startswith("Identity.") or g.width == 0:
+                        continue
+                    x_min, _, x_max, _ = g.boundingBox()
+                    if x_min < 0 or x_max > g.width:
+                        outside.append(describe(g, f"{x_min:.0f}〜{x_max:.0f}"))
+                self.assertEqual([], outside)
+
+    def test_outline_within_two_cells(self):
+        """輪郭の幅が全角（1000）に収まる"""
         for name, font in self.fonts.items():
             with self.subTest(font=name):
                 too_wide = []

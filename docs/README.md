@@ -5,6 +5,7 @@
 ## ドキュメント一覧
 
 - **[Utataneの文字幅監査と設計方針案](character_width_audit.md)** — 完成TTFでの再集計、Unicode・OpenTypeの扱い、M+ 1mを基準とする幅ルールと検査手順。
+- **[TODO](TODO.md)** — 検討中の課題（Regular の漢字のトンガリなど）。
 
 ### 既存の調査資料
 
