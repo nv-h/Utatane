@@ -25,6 +25,8 @@ LATIN_BOLD_FONT = "UbuntuMono-Bold_modify.ttf"
 
 # やさしさゴシックボールドV2
 # レギュラー版は手動で embold -30 して、一部フォントを調整したもの
+# （かな系の壊れた字は repair_regular_kana.py で V2 から削り直してある）
+# 漢字は M+ 1m から作った輪郭に置き換える（KANJI_*_FONT、MPLUS_KANJI）
 # 880 x 120 = 1000(Em)
 JAPANESE_REGULAR_FONT = "YasashisaGothicBold-V2_-30.ttf"
 JAPANESE_BOLD_FONT = "YasashisaGothicBold-V2.ttf"
@@ -33,6 +35,9 @@ JAPANESE_BOLD_FONT = "YasashisaGothicBold-V2.ttf"
 MPLUS_REGULAR_FONT = "mplus-1m-regular.ttf"
 MPLUS_BOLD_FONT = "mplus-1m-bold.ttf"
 MPLUS_DESCENT = 140
+# 漢字: M+ 1m をやさしさゴシックの大きさに縮め、角を丸めたもの（prepare_mplus_kanji.py で作る）
+KANJI_REGULAR_FONT = "mplus-1m-regular-kanji.ttf"
+KANJI_BOLD_FONT = "mplus-1m-bold-kanji.ttf"
 
 # 幅は日本語に合わせる
 LATIN_WIDTH = 1000  # 未使用
@@ -78,6 +83,13 @@ FULLWIDTH_CJK_UNIFIED_EX_B = list(range(0x20000, 0x2A6DF + 1))
 FULLWIDTH_CJK_UNIFIED_EX_C = list(range(0x2A700, 0x2B73F + 1))
 FULLWIDTH_CJK_UNIFIED_EX_D = list(range(0x2B740, 0x2B81F + 1))
 FULLWIDTH_CJK_COMPATI_SUPP = list(range(0x2F800, 0x2FA1F + 1))
+
+# 漢字は M+ 1m から作った輪郭を使う（やさしさゴシックにある字だけ）。やさしさゴシックボールドV2 の漢字は
+# M+ の Bold を縮めて角を丸めたもの。-30（Regular）は V2 を細くしたときに画の継ぎ目でトンガリや
+# 欠けが出ていたため、Regular / Bold とも M+ の同じ太さのものから作り直す（prepare_mplus_kanji.py）
+MPLUS_KANJI = set(
+    FULLWIDTH_CJK_UNIFIED + FULLWIDTH_CJK_UNIFIED_EX_A + FULLWIDTH_CJK_COMPATI
+)
 
 FULLWIDTH_CODES = (
     FULLWIDTH_HIRAGANA_KATAKANA
@@ -146,6 +158,7 @@ fonts = [
         "latin": LATIN_REGULAR_FONT,
         "japanese": JAPANESE_REGULAR_FONT,
         "mplus": MPLUS_REGULAR_FONT,
+        "kanji": KANJI_REGULAR_FONT,
         "latin_weight_reduce": 0,  # 0以外ではテストしていない
         "japanese_weight_add": 0,  # 0以外の場合、めちゃくちゃ時間かかる
         "italic": False,  # trueは変になる
@@ -160,6 +173,7 @@ fonts = [
         "latin": LATIN_BOLD_FONT,
         "japanese": JAPANESE_BOLD_FONT,
         "mplus": MPLUS_BOLD_FONT,
+        "kanji": KANJI_BOLD_FONT,
         "latin_weight_reduce": 0,  # 0以外ではテストしていない
         "japanese_weight_add": 0,  # 0以外の場合、めちゃくちゃ時間かかる
         "italic": False,  # trueは変になる
@@ -482,7 +496,7 @@ def print_pdf(_font, _path):
 def check_files():
     err = 0
     for f in fonts:
-        for key in ("latin", "japanese", "mplus"):
+        for key in ("latin", "japanese", "mplus", "kanji"):
             path = SOURCE + "/" + f.get(key)
             if not os.path.isfile(path):
                 print(f"{path} not exists.")
@@ -775,6 +789,19 @@ def modify_and_save_jp(_f, _savepath, _latin_cap_height):
             mplus_narrow_pasted.add(g.encoding)
 
     mplus_font.close()
+
+    # 漢字はM+から作った輪郭へ置き換える。やさしさゴシックと同じ座標で作ってあるので動かさない
+    kanji_font = fontforge.open(SOURCE + "/{}".format(_f.get("kanji")))
+    replaced_kanji = 0
+    for g in kanji_font.glyphs():
+        if g.encoding in MPLUS_KANJI and g.encoding in jp_font:
+            kanji_font.selection.select(g.encoding)
+            kanji_font.copy()
+            jp_font.selection.select(g.encoding)
+            jp_font.paste()
+            replaced_kanji += 1
+    kanji_font.close()
+    indent_print(f"replaced {replaced_kanji} kanji with {_f.get('kanji')}")
 
     removed_contours = 0
     for g in jp_font.glyphs():
