@@ -1,7 +1,7 @@
 """GitHub で公開したリリースどうしの違いを、version_diff_report.py の HTML にまとめる。
 
 リリースに添付したアーカイブ（.7z / .zip）を gh でダウンロードし、Utatane-Regular.ttf と
-Utatane-Bold.ttf を tmp/releases/<タグ>/ に取り出す（取り出し済みなら使い回す）。
+Utatane-Bold.ttf を tmp/releases/ 以下のリポジトリ・タグ別の場所に取り出す（取り出し済みなら使い回す）。
 配布したフォントそのものを比べるので、ソースから作り直した版（build_version.py）と違い、
 当時の FontForge やソースフォントによる差もそのまま出る。
 
@@ -20,6 +20,7 @@ import subprocess
 import sys
 import tempfile
 import zipfile
+from hashlib import sha256
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
@@ -92,9 +93,16 @@ def extract(archive, target):
     return True
 
 
+def release_dir(repo, tag):
+    """リリースごとの置き場所（リポジトリとタグで分ける）"""
+    # タグには / を含められ、大文字・小文字だけ異なるタグも区別する。
+    tag_key = sha256(tag.encode("utf-8")).hexdigest()
+    return OUT / repo.lower() / tag_key
+
+
 def fetch(repo, tag):
-    """リリースのフォントとリリースノートを tmp/releases/<タグ>/ に置く。フォントが無ければ None"""
-    target = OUT / tag
+    """リリースのフォントとリリースノートを release_dir() に置く。フォントが無ければ None"""
+    target = release_dir(repo, tag)
     info = json.loads(gh("release", "view", tag, "-R", repo, "--json", "assets,body"))
     target.mkdir(parents=True, exist_ok=True)
     (target / "notes.md").write_text(info["body"] or "", encoding="utf-8")
@@ -105,7 +113,8 @@ def fetch(repo, tag):
     if not assets:
         print(f"{tag}: フォントの添付が無いので飛ばす")
         return None
-    downloads = OUT / "_downloads"
+    # 添付の名前はタグをまたいで同じことがある（Utatane.zip など）ので、タグごとに分ける
+    downloads = target / "_downloads"
     downloads.mkdir(parents=True, exist_ok=True)
     for asset in assets:
         print(f"{tag}: {asset['name']} をダウンロード中 …")
@@ -160,7 +169,11 @@ def main():
     for release in items:
         tag = release["tagName"]
         directory = fetch(args.repo, tag)
-        text = (OUT / tag / "notes.md").read_text(encoding="utf-8").strip()
+        text = (
+            (release_dir(args.repo, tag) / "notes.md")
+            .read_text(encoding="utf-8")
+            .strip()
+        )
         date = release["publishedAt"][:10]
         pending.append(f"## {tag}（{date}）\n\n{text or '（説明なし）'}")
         if directory is None:
@@ -178,7 +191,7 @@ def main():
         ):
             refs.append(f"{label}={tag}")
         if len(versions) > 1:
-            path = OUT / tag / "notes-pair.md"
+            path = directory / "notes-pair.md"
             path.write_text("\n\n".join(pending), encoding="utf-8")
             notes.append(f"{label}={path}")
         pending = []

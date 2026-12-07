@@ -93,6 +93,13 @@ class TestGlyphs(unittest.TestCase):
                         too_wide.append(describe(g, f"{x_max - x_min:.0f}"))
                 self.assertEqual([], too_wide)
 
+    def test_kanji_kou_keeps_full_size_outline(self):
+        """航は細い突起による縮小で字面がつぶれない"""
+        for name, font in self.fonts.items():
+            with self.subTest(font=name):
+                x_min, _, x_max, _ = font[0x822A].boundingBox()
+                self.assertGreaterEqual(x_max - x_min, font.em * 0.7)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -15,6 +15,7 @@ Regular（YasashisaGothicBold-V2_-30.ttf）はそれを Change Weight で細く�
 リポジトリ直下で、uv 経由で実行する:
     uv run python prepare_mplus_kanji.py
     uv run python prepare_mplus_kanji.py --weight Regular --limit 50 --output-dir tmp/kanji  # 一部だけ試す
+    uv run python prepare_mplus_kanji.py --recheck  # 書き出し済みのものを確かめ直し、だめな字を折れ線にする
 """
 
 import argparse
@@ -71,7 +72,24 @@ def check(item):
     return name, check_fit(FITTED, name, loops)
 
 
-def build(weight, limit, fontforge, jobs, output_dir):
+def fallback(font, outlines, fitted, results, weight):
+    """当てはめで形が変わる字は、曲線にせず折れ線のまま使う（形は正確で、点が多いだけ）"""
+    bad = sorted(name for name, ok in results.items() if not ok)
+    for name in outlines:
+        if name in bad:
+            set_glyph(font, name, loops_glyph(outlines[name]))
+        elif fitted is not font:
+            copy_glyph(fitted, font, name)
+    if bad:
+        print(f"{weight}: 折れ線のまま使う字: {' '.join(bad)}", flush=True)
+
+
+def check_all(fitted_path, outlines, jobs):
+    with Pool(jobs, initializer=init_check, initargs=(fitted_path,)) as pool:
+        return dict(pool.imap_unordered(check, outlines.items(), chunksize=8))
+
+
+def build(weight, limit, fontforge, jobs, output_dir, recheck):
     source, grow, radius, target = WEIGHTS[weight]
     mplus = TTFont(SOURCE / source)
     have = mplus.getBestCmap()
@@ -99,21 +117,20 @@ def build(weight, limit, fontforge, jobs, output_dir):
         outlines = dict(pool.imap_unordered(outline, names, chunksize=8))
     print(f"{weight}: 加工 {time.time() - start:.0f} 秒", flush=True)
 
-    with tempfile.TemporaryDirectory(dir=REPO / "tmp") as work:
-        fitted = fit_curves(mplus, outlines, work, fontforge)
-        fitted_path = Path(work) / "fit.ttf"
-        with Pool(jobs, initializer=init_check, initargs=(fitted_path,)) as pool:
-            results = dict(pool.imap_unordered(check, outlines.items(), chunksize=8))
-        bad = sorted(name for name, ok in results.items() if not ok)
-        for name in names:
-            if name in bad:
-                # 曲線に当てはめると形が変わる字は、折れ線のまま使う（形は正確で、点が多いだけ）
-                set_glyph(mplus, name, loops_glyph(outlines[name]))
-            else:
-                copy_glyph(fitted, mplus, name)
-        if bad:
-            print(f"{weight}: 折れ線のまま使う字: {' '.join(bad)}", flush=True)
-    mplus.save(output_dir / target)
+    if recheck:
+        # 書き出し済みのもの（当てはめた結果）を確かめ直す。当てはめは毎回同じ結果になるので、
+        # 作り直したときと同じものになる
+        done = TTFont(output_dir / target)
+        fallback(
+            done, outlines, done, check_all(output_dir / target, outlines, jobs), weight
+        )
+        done.save(output_dir / target)
+    else:
+        with tempfile.TemporaryDirectory(dir=REPO / "tmp") as work:
+            fitted = fit_curves(mplus, outlines, work, fontforge)
+            results = check_all(Path(work) / "fit.ttf", outlines, jobs)
+            fallback(mplus, outlines, fitted, results, weight)
+        mplus.save(output_dir / target)
     print(
         f"{weight}: {output_dir / target}（{time.time() - start:.0f} 秒）", flush=True
     )
@@ -126,10 +143,17 @@ def main():
     parser.add_argument("--jobs", type=int, default=8)
     parser.add_argument("--fontforge", default=default_fontforge())
     parser.add_argument("--output-dir", type=Path, default=SOURCE)
+    parser.add_argument(
+        "--recheck",
+        action="store_true",
+        help="当てはめ直さず、書き出し済みのものを確かめ直して、だめな字を折れ線にする",
+    )
     args = parser.parse_args()
     args.output_dir.mkdir(parents=True, exist_ok=True)
     for weight in args.weight or list(WEIGHTS):
-        build(weight, args.limit, args.fontforge, args.jobs, args.output_dir)
+        build(
+            weight, args.limit, args.fontforge, args.jobs, args.output_dir, args.recheck
+        )
 
 
 if __name__ == "__main__":

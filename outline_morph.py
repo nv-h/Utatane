@@ -18,6 +18,7 @@ from pathlib import Path
 import contourpy
 import numpy as np
 from fontTools.pens.basePen import BasePen
+from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 from matplotlib.path import Path as MPath
@@ -26,6 +27,7 @@ REPO = Path(__file__).resolve().parent
 STEP = 2.0  # 距離を求める格子の間隔
 FIT_ERROR = 0.5  # 曲線に当てはめるときの許容誤差
 NOISE = 3  # 形の差のうち、これより細いものは縁の誤差とみなす
+FIT_GAP = 8.0  # 曲線に当てはめた線が、折れ線からこれ以上離れたら当てはめない
 
 
 class FlattenPen(BasePen):
@@ -489,9 +491,43 @@ def fit_curves(font, outlines, work, fontforge):
     return TTFont(fit)
 
 
+def edges(polys):
+    """輪郭の辺 (始点, 終点)"""
+    return (
+        np.concatenate(polys),
+        np.concatenate([np.roll(q, -1, axis=0) for q in polys]),
+    )
+
+
+def outline_gap(polys_a, polys_b):
+    """2つの輪郭の線どうしの離れ（片方の線の上の点から、もう片方の線までの距離の最大。両向き）"""
+    if not polys_a or not polys_b:
+        return 0.0 if not polys_a and not polys_b else np.inf
+    gap = 0.0
+    for p, q in ((polys_a, polys_b), (polys_b, polys_a)):
+        pts = np.concatenate(p)
+        gap = max(gap, float(np.hypot(*(nearest_on(edges(q), pts) - pts).T).max()))
+    return gap
+
+
 def check_fit(fitted, name, loops):
-    """曲線に当てはめた形が折れ線と同じか（細い差を除いて差が無いか）"""
-    return not any(difference(polygons(fitted.getGlyphSet(), name), loops))
+    """曲線に当てはめた形が折れ線と同じか。
+    面積の差（細い差は除く）が無く、線どうしの離れも FIT_GAP 以内であること
+    （曲線が行き過ぎてできた細いトンガリは、面積の差では見えないため）"""
+    glyphset = fitted.getGlyphSet()
+    bounds = BoundsPen(glyphset)
+    glyphset[name].draw(bounds)
+    if bounds.bounds is None or not loops:
+        return bounds.bounds is None and not loops
+
+    # 格子に落とす前に曲線の極値を調べる。細い突起でも生成時の縮小を引き起こす。
+    points = np.concatenate(loops)
+    expected = np.concatenate((points.min(axis=0), points.max(axis=0)))
+    if np.any(np.abs(expected - bounds.bounds) > FIT_GAP):
+        return False
+
+    got = polygons(glyphset, name)
+    return not any(difference(got, loops)) and outline_gap(got, loops) <= FIT_GAP
 
 
 def copy_glyph(src, dst, name):
