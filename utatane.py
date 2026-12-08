@@ -25,6 +25,8 @@ LATIN_BOLD_FONT = "UbuntuMono-Bold_modify.ttf"
 
 # やさしさゴシックボールドV2
 # レギュラー版は手動で embold -30 して、一部フォントを調整したもの
+# （かな系の壊れた字は repair_regular_kana.py で V2 から削り直してある）
+# 漢字は M+ 1m から作った輪郭に置き換える（KANJI_*_FONT、MPLUS_KANJI。jp04 の置換先の字形も）
 # 880 x 120 = 1000(Em)
 JAPANESE_REGULAR_FONT = "YasashisaGothicBold-V2_-30.ttf"
 JAPANESE_BOLD_FONT = "YasashisaGothicBold-V2.ttf"
@@ -33,6 +35,9 @@ JAPANESE_BOLD_FONT = "YasashisaGothicBold-V2.ttf"
 MPLUS_REGULAR_FONT = "mplus-1m-regular.ttf"
 MPLUS_BOLD_FONT = "mplus-1m-bold.ttf"
 MPLUS_DESCENT = 140
+# 漢字: M+ 1m をやさしさゴシックの大きさに縮め、角を丸めたもの（prepare_mplus_kanji.py で作る）
+KANJI_REGULAR_FONT = "mplus-1m-regular-kanji.ttf"
+KANJI_BOLD_FONT = "mplus-1m-bold-kanji.ttf"
 
 # 幅は日本語に合わせる
 LATIN_WIDTH = 1000  # 未使用
@@ -79,6 +84,13 @@ FULLWIDTH_CJK_UNIFIED_EX_C = list(range(0x2A700, 0x2B73F + 1))
 FULLWIDTH_CJK_UNIFIED_EX_D = list(range(0x2B740, 0x2B81F + 1))
 FULLWIDTH_CJK_COMPATI_SUPP = list(range(0x2F800, 0x2FA1F + 1))
 
+# 漢字は M+ 1m から作った輪郭を使う（やさしさゴシックにある字だけ）。やさしさゴシックボールドV2 の漢字は
+# M+ の Bold を縮めて角を丸めたもの。-30（Regular）は V2 を細くしたときに画の継ぎ目でトンガリや
+# 欠けが出ていたため、Regular / Bold とも M+ の同じ太さのものから作り直す（prepare_mplus_kanji.py）
+MPLUS_KANJI = set(
+    FULLWIDTH_CJK_UNIFIED + FULLWIDTH_CJK_UNIFIED_EX_A + FULLWIDTH_CJK_COMPATI
+)
+
 FULLWIDTH_CODES = (
     FULLWIDTH_HIRAGANA_KATAKANA
     + FULLWIDTH_CJK_UNIFIED
@@ -122,6 +134,9 @@ FIT_WIN_METRICS = "--no-fit-win-metrics" not in sys.argv[1:]
 # TrueType のヒンティング命令を自動生成して付ける（既定は付けない。従来の配布フォントも命令なし）。
 # True にするか、コマンドライン引数に --ttf-hinting を付けると有効になる。
 TTF_HINTING = "--ttf-hinting" in sys.argv[1:]
+# 文字からも置換からも届かないグリフを、生成後に取り除く（prune_unused_glyphs.py）。
+# False にするか、コマンドライン引数に --keep-unused-glyphs を付けると残す。
+PRUNE_UNUSED_GLYPHS = "--keep-unused-glyphs" not in sys.argv[1:]
 # 縮めた後の丸めやヒンティングで端が1〜2単位はみ出すので、範囲の内側に少し余裕を取る
 FIT_MARGIN = 4
 # これ以下の大きさ（縦横とも）の輪郭は描画に寄与しないので取り除く（16pxで約0.03px）
@@ -143,6 +158,7 @@ fonts = [
         "latin": LATIN_REGULAR_FONT,
         "japanese": JAPANESE_REGULAR_FONT,
         "mplus": MPLUS_REGULAR_FONT,
+        "kanji": KANJI_REGULAR_FONT,
         "latin_weight_reduce": 0,  # 0以外ではテストしていない
         "japanese_weight_add": 0,  # 0以外の場合、めちゃくちゃ時間かかる
         "italic": False,  # trueは変になる
@@ -157,6 +173,7 @@ fonts = [
         "latin": LATIN_BOLD_FONT,
         "japanese": JAPANESE_BOLD_FONT,
         "mplus": MPLUS_BOLD_FONT,
+        "kanji": KANJI_BOLD_FONT,
         "latin_weight_reduce": 0,  # 0以外ではテストしていない
         "japanese_weight_add": 0,  # 0以外の場合、めちゃくちゃ時間かかる
         "italic": False,  # trueは変になる
@@ -180,21 +197,27 @@ def timestamped_log(message):
 def improved_width_adjustment(glyph, target_width):
     """元の手法を拡張した安全な幅調整（ベアリング比率保持）"""
     if glyph.width != target_width:
-        # 現在のベアリング比率を保持
-        total_bearing = glyph.left_side_bearing + glyph.right_side_bearing
-        if total_bearing > 0:
-            left_ratio = glyph.left_side_bearing / total_bearing
-        else:
-            # ベアリングがゼロまたは負の場合は均等分散
-            left_ratio = 0.5
-
-        # 幅差分をベアリングに配分
+        left_bearing = glyph.left_side_bearing
+        right_bearing = glyph.right_side_bearing
+        total_bearing = left_bearing + right_bearing
         width_diff = target_width - glyph.width
         new_total_bearing = total_bearing + width_diff
 
-        # 新しいベアリング値を計算（整数丸め）
-        new_left_bearing = int(new_total_bearing * left_ratio)
-        new_right_bearing = int(new_total_bearing * (1 - left_ratio))
+        if left_bearing >= 0 and right_bearing >= 0 and total_bearing > 0:
+            # 現在のベアリング比率を保持
+            left_ratio = left_bearing / total_bearing
+            new_left_bearing = int(new_total_bearing * left_ratio)
+            new_right_bearing = int(new_total_bearing * (1 - left_ratio))
+        elif total_bearing > 0:
+            # 片方の余白が負のときは比率が 0〜1 の外に出て、合計がほぼ 0 だとグリフが
+            # セルの遠くへ飛ぶ（例: 左 -97 / 右 101 で比率 -26.7）。
+            # 幅の増減を左右に半分ずつ配り、セルの中での位置を保つ
+            new_left_bearing = int(left_bearing + width_diff / 2)
+            new_right_bearing = int(new_total_bearing - new_left_bearing)
+        else:
+            # ベアリングの合計がゼロまたは負の場合は均等分散
+            new_left_bearing = int(new_total_bearing * 0.5)
+            new_right_bearing = int(new_total_bearing * 0.5)
 
         # メトリクスを直接設定（transformは使用しない）
         glyph.left_side_bearing = new_left_bearing
@@ -291,24 +314,31 @@ def apply_width_policy(font, mplus_cells, latin_codepoints):
         if not glyph.isWorthOutputting():
             continue
         codepoints = tuple(unicode_mappings(glyph))
+        if not codepoints:
+            continue
         widths = {expected_cells(codepoint, mplus_cells) for codepoint in codepoints}
         widths.discard(None)
-        if not widths:
-            continue
         if len(widths) > 1:
             raise ValueError(
                 f"Conflicting advances for {glyph.glyphname}: {codepoints}"
             )
 
-        target = widths.pop() * (WIDTH // 2)
         x_min, _, x_max, _ = glyph.boundingBox()
         # Existing Ubuntu Mono overhang is part of its typography. Correct
-        # halfwidth Japanese-source glyphs that would paint into a neighbor.
-        overhang = (
-            target == WIDTH // 2
-            and not any(codepoint in latin_codepoints for codepoint in codepoints)
-            and (x_min < 0 or x_max > target)
-        )
+        # Japanese-source glyphs that would paint into a neighbor.
+        latin = any(codepoint in latin_codepoints for codepoint in codepoints)
+        if widths:
+            target = widths.pop() * (WIDTH // 2)
+            overhang = (
+                target == WIDTH // 2 and not latin and (x_min < 0 or x_max > target)
+            )
+        elif latin or glyph.width == 0:
+            continue
+        else:
+            # No width policy (e.g. ambiguous-width symbols missing from M+):
+            # keep the advance, but still fit an overhanging outline (≦ ≧ ⋀ ...).
+            target = glyph.width
+            overhang = x_min < 0 or x_max > target
         if glyph.width != target or overhang:
             pending.append((glyph, codepoints, target, x_min, x_max))
 
@@ -466,7 +496,7 @@ def print_pdf(_font, _path):
 def check_files():
     err = 0
     for f in fonts:
-        for key in ("latin", "japanese", "mplus"):
+        for key in ("latin", "japanese", "mplus", "kanji"):
             path = SOURCE + "/" + f.get(key)
             if not os.path.isfile(path):
                 print(f"{path} not exists.")
@@ -691,6 +721,23 @@ def modify_and_save_latin(_f, _savepath):
     return codepoints, cap_height
 
 
+def jp04_alternates(font):
+    """jp04（JIS2004 字形）の置換: {置換前の文字コード: 置換先のグリフ名}"""
+    subtables = set()
+    for lookup in font.gsub_lookups:
+        features = font.getLookupInfo(lookup)[2]
+        if any(tag == "jp04" for tag, _ in features):
+            subtables.update(font.getLookupSubtables(lookup))
+    alternates = {}
+    for glyph in font.glyphs():
+        if glyph.unicode < 0:
+            continue
+        for possub in glyph.getPosSub("*"):
+            if possub[0] in subtables and possub[1] == "Substitution":
+                alternates[glyph.unicode] = possub[2]
+    return alternates
+
+
 def modify_and_save_jp(_f, _savepath, _latin_cap_height):
     deco_print("modify jp : {}".format(_f.get("japanese")))
 
@@ -759,6 +806,32 @@ def modify_and_save_jp(_f, _savepath, _latin_cap_height):
             mplus_narrow_pasted.add(g.encoding)
 
     mplus_font.close()
+
+    # 漢字はM+から作った輪郭へ置き換える。やさしさゴシックと同じ座標で作ってあるので動かさない
+    kanji_font = fontforge.open(SOURCE + "/{}".format(_f.get("kanji")))
+    replaced_kanji = 0
+    for g in kanji_font.glyphs():
+        if g.encoding in MPLUS_KANJI and g.encoding in jp_font:
+            kanji_font.selection.select(g.encoding)
+            kanji_font.copy()
+            jp_font.selection.select(g.encoding)
+            jp_font.paste()
+            replaced_kanji += 1
+    # jp04（JIS2004 字形）の置換先の字形も置き換える。cmap に無いので、置換前の字から辿る
+    jp_alternates = jp04_alternates(jp_font)
+    replaced_alternates = 0
+    for codepoint, name in jp04_alternates(kanji_font).items():
+        if codepoint in MPLUS_KANJI and codepoint in jp_alternates:
+            kanji_font.selection.select(name)
+            kanji_font.copy()
+            jp_font.selection.select(jp_alternates[codepoint])
+            jp_font.paste()
+            replaced_alternates += 1
+    kanji_font.close()
+    indent_print(
+        f"replaced {replaced_kanji} kanji and {replaced_alternates} jp04 forms"
+        f" with {_f.get('kanji')}"
+    )
 
     removed_contours = 0
     for g in jp_font.glyphs():
@@ -872,6 +945,18 @@ def run_ttx(*args):
     subprocess.run([shutil.which("ttx"), *args], check=True)
 
 
+def prune_unused_glyphs(_dst_ttf):
+    """どこからも使われないグリフを取り除く（fontTools の subset を使う）
+
+    fontTools は FontForge の Python には無いので、ttx と同じ場所（uv の仮想環境）の
+    Python で prune_unused_glyphs.py を実行する。
+    """
+    deco_print(f"prune unused glyphs: {_dst_ttf}")
+    scripts = os.path.dirname(shutil.which("ttx"))
+    python = shutil.which("python", path=scripts)
+    subprocess.run([python, "./prune_unused_glyphs.py", _dst_ttf], check=True)
+
+
 def fix_xAvgCharWidth(_dst_ttf):
     """OS/2 の xAvgCharWidth を半角幅（WIDTH // 2 = 500）にする
     require: fontToolsのttx (`uv sync` でインストールし、`uv run` 経由で実行する)
@@ -940,13 +1025,15 @@ def build_font(_f, mplus_cells):
     # target_font = emdash_to_broken_dash(target_font) # あまり必要性を感じないので削除
     # 全角をいじるのはマージ前に行う
 
-    apply_width_policy(target_font, mplus_cells, latin_codepoints)
-    match_angle_bracket_outlines(target_font)
+    # win の範囲への縮小（等倍）を先に行い、縮めた後の輪郭でセルからのはみ出しを判定する。
+    # 逆の順だと、セルに収めた（横に縮めた）字形をさらに等倍に縮め、横幅が二重に縮む（Å など）
     if FIT_WIN_METRICS:
         shrunk = fit_within_win_metrics(target_font)
         indent_print(f"fit {len(shrunk)} glyphs within win ascent/descent")
     else:
         indent_print("skip fitting glyphs within win ascent/descent")
+    apply_width_policy(target_font, mplus_cells, latin_codepoints)
+    match_angle_bracket_outlines(target_font)
     target_font = post_process(target_font)
     position_latin_above_marks(target_font)
 
@@ -957,6 +1044,8 @@ def build_font(_f, mplus_cells):
     target_font.generate(fontpath)
     target_font.close()
 
+    if PRUNE_UNUSED_GLYPHS:
+        prune_unused_glyphs(fontpath)
     fix_xAvgCharWidth(fontpath)
 
     deco_print("Generate {} completed.".format(_f.get("name")))
