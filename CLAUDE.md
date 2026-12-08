@@ -138,7 +138,7 @@ python test/font_compare.py --visual -f1 v1.2.1_Utatane-Regular -f2 v1.3.0_Utata
 - 漢字（`prepare_mplus_kanji.py`）: V2 の漢字は M+ の Bold を em の中心付近（x 500, y 380）を基準に約0.976倍し、外側の角を半径約10で丸めたもの。M+ 1m から同じように作り、`sourceFonts/mplus-1m-{regular,bold}-kanji.ttf` に書き出す。Bold は M+ 1m Bold を縮めて半径10で丸める（V2 とほぼ同じ）。Regular は M+ 1m Regular を縮め、今の -30 と同じ太さになるよう3単位太らせ、半径8で丸める。`utatane.py` はやさしさゴシックにある漢字をこれで置き換える（`MPLUS_KANJI`）
 - Regular のかな系（`repair_regular_kana.py`）: V2 から一様に15単位削り（白い部分の角は尖らせる）、外側の角を半径8で丸めた形で、-30 のかな系を置き換える。結果の -30 をコミットしている
   - V2 には濁点・半濁点が本体と1つの輪郭につながっている字（げ・ぜ・ば・ぱ・ザ）があり、削るだけではつながったまま残る。作り直す前の -30（commit `f2eda0e`。濁点が別の輪郭）を手本に、つなぎ目で切り離す（`outline_morph.separate_strokes()`）。本体と濁点は手本の形に収め、半濁点の輪は手本に継ぎ目のトンガリがあるので、塊どうしの中間から15単位離す
-- どちらも時間がかかる（漢字は数十分）ので、ソースや手順を変えたときに実行して結果をコミットする。前後の比較は `uv run python analysis/source_fix_report.py`（`tmp/source-fix/source_fix.html`。-30 の修正前後と V2、漢字の置き換え前後と元の M+）
+- どちらも時間がかかる（漢字は数十分）ので、ソースや手順を変えたときに実行して結果をコミットする。当てはめの確かめ方（`outline_morph.check_fit()`。面積の差・範囲・線どうしの離れ `FIT_GAP`）だけを変えたときは、`prepare_mplus_kanji.py --recheck` で書き出し済みの漢字を確かめ直し、だめな字だけを折れ線に替えられる。前後の比較は `uv run python analysis/source_fix_report.py`（`tmp/source-fix/source_fix.html`。-30 の修正前後と V2、漢字の置き換え前後と元の M+）
 
 ### 迷子の点（`remove_degenerate_contours()`）
 `YasashisaGothicBold-V2_-30.ttf` には、作成時の FontForge の Change Weight（-30）で残った1点だけの輪郭が約7万5千個あります（元の `YasashisaGothicBold-V2.ttf` には無い。同じ処理で再現する）。描画はされませんが、グリフの範囲を押し広げ、ファイルを大きくするため、和文の取り込み時と後処理で取り除いています。

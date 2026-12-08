@@ -76,13 +76,14 @@ uv run 'C:\Program Files\FontForgeBuilds\bin\fontforge.exe' -lang=py -script .\u
 
 ### 生成確認
 生成が成功すると、`dist/`ディレクトリに以下のファイルが作成されます：
-- `Utatane-Regular.ttf` （約3MB）
-- `Utatane-Bold.ttf` （約3MB）
+- `Utatane-Regular.ttf` （約4MB）
+- `Utatane-Bold.ttf` （約4MB）
 
 ## Rictyからの変更点
 
 * 英数字に Ubutnu Mono を使用しています
 * それ以外の文字に やさしさゴシックボールドV2 を使用しています
+  * 漢字は、やさしさゴシックボールドV2 と同じ作り方（M+ 1m を少し縮めて角を丸める）で M+ 1m から作り直したものを使用しています
 * 非HiDPI（非Retina）のWindowsでも文字が欠けません
 
 
