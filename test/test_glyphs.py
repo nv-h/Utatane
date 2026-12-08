@@ -23,6 +23,22 @@ def describe(glyph, detail):
     return f"U+{glyph.unicode:04X} {glyph.glyphname}: {detail}"
 
 
+def jp04_alternates(font):
+    """jp04 の置換: {置換前の文字コード: 置換先のグリフ名}（utatane.py と同じ）"""
+    subtables = set()
+    for lookup in font.gsub_lookups:
+        if any(tag == "jp04" for tag, _ in font.getLookupInfo(lookup)[2]):
+            subtables.update(font.getLookupSubtables(lookup))
+    alternates = {}
+    for glyph in font.glyphs():
+        if glyph.unicode < 0:
+            continue
+        for possub in glyph.getPosSub("*"):
+            if possub[0] in subtables and possub[1] == "Substitution":
+                alternates[glyph.unicode] = possub[2]
+    return alternates
+
+
 class TestGlyphs(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -92,6 +108,33 @@ class TestGlyphs(unittest.TestCase):
                     if x_max - x_min > font.em:
                         too_wide.append(describe(g, f"{x_max - x_min:.0f}"))
                 self.assertEqual([], too_wide)
+
+    def test_jp04_forms(self):
+        """jp04（JIS2004 字形）の置換先150字がそろい、全角のセルと win の範囲に収まる
+
+        cmap に無い字形なので、ほかのテストでは調べていない。
+        """
+        for name, font in self.fonts.items():
+            with self.subTest(font=name):
+                alternates = jp04_alternates(font)
+                self.assertEqual(150, len(alternates))
+                top, bottom = font.os2_winascent, font.os2_windescent
+                wrong = []
+                for codepoint, glyphname in sorted(alternates.items()):
+                    g = font[glyphname]
+                    x_min, y_min, x_max, y_max = g.boundingBox()
+                    if (
+                        g.width != 1000
+                        or x_min < 0
+                        or x_max > 1000
+                        or y_max > top
+                        or y_min < -bottom
+                    ):
+                        wrong.append(
+                            f"U+{codepoint:04X} {glyphname}: 幅 {g.width}、"
+                            f"{x_min:.0f},{y_min:.0f}〜{x_max:.0f},{y_max:.0f}"
+                        )
+                self.assertEqual([], wrong)
 
     def test_kanji_kou_keeps_full_size_outline(self):
         """航は細い突起による縮小で字面がつぶれない"""

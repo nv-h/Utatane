@@ -26,7 +26,7 @@ LATIN_BOLD_FONT = "UbuntuMono-Bold_modify.ttf"
 # やさしさゴシックボールドV2
 # レギュラー版は手動で embold -30 して、一部フォントを調整したもの
 # （かな系の壊れた字は repair_regular_kana.py で V2 から削り直してある）
-# 漢字は M+ 1m から作った輪郭に置き換える（KANJI_*_FONT、MPLUS_KANJI）
+# 漢字は M+ 1m から作った輪郭に置き換える（KANJI_*_FONT、MPLUS_KANJI。jp04 の置換先の字形も）
 # 880 x 120 = 1000(Em)
 JAPANESE_REGULAR_FONT = "YasashisaGothicBold-V2_-30.ttf"
 JAPANESE_BOLD_FONT = "YasashisaGothicBold-V2.ttf"
@@ -721,6 +721,23 @@ def modify_and_save_latin(_f, _savepath):
     return codepoints, cap_height
 
 
+def jp04_alternates(font):
+    """jp04（JIS2004 字形）の置換: {置換前の文字コード: 置換先のグリフ名}"""
+    subtables = set()
+    for lookup in font.gsub_lookups:
+        features = font.getLookupInfo(lookup)[2]
+        if any(tag == "jp04" for tag, _ in features):
+            subtables.update(font.getLookupSubtables(lookup))
+    alternates = {}
+    for glyph in font.glyphs():
+        if glyph.unicode < 0:
+            continue
+        for possub in glyph.getPosSub("*"):
+            if possub[0] in subtables and possub[1] == "Substitution":
+                alternates[glyph.unicode] = possub[2]
+    return alternates
+
+
 def modify_and_save_jp(_f, _savepath, _latin_cap_height):
     deco_print("modify jp : {}".format(_f.get("japanese")))
 
@@ -800,8 +817,21 @@ def modify_and_save_jp(_f, _savepath, _latin_cap_height):
             jp_font.selection.select(g.encoding)
             jp_font.paste()
             replaced_kanji += 1
+    # jp04（JIS2004 字形）の置換先の字形も置き換える。cmap に無いので、置換前の字から辿る
+    jp_alternates = jp04_alternates(jp_font)
+    replaced_alternates = 0
+    for codepoint, name in jp04_alternates(kanji_font).items():
+        if codepoint in MPLUS_KANJI and codepoint in jp_alternates:
+            kanji_font.selection.select(name)
+            kanji_font.copy()
+            jp_font.selection.select(jp_alternates[codepoint])
+            jp_font.paste()
+            replaced_alternates += 1
     kanji_font.close()
-    indent_print(f"replaced {replaced_kanji} kanji with {_f.get('kanji')}")
+    indent_print(
+        f"replaced {replaced_kanji} kanji and {replaced_alternates} jp04 forms"
+        f" with {_f.get('kanji')}"
+    )
 
     removed_contours = 0
     for g in jp_font.glyphs():
