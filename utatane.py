@@ -89,7 +89,10 @@ FULLWIDTH_CJK_COMPATI_SUPP = list(range(0x2F800, 0x2FA1F + 1))
 # M+ の Bold を縮めて角を丸めたもの。-30（Regular）は V2 を細くしたときに画の継ぎ目でトンガリや
 # 欠けが出ていたため、Regular / Bold とも M+ の同じ太さのものから作り直す（prepare_mplus_kanji.py）
 MPLUS_KANJI = set(
-    FULLWIDTH_CJK_UNIFIED + FULLWIDTH_CJK_UNIFIED_EX_A + FULLWIDTH_CJK_COMPATI
+    FULLWIDTH_CJK_UNIFIED
+    + FULLWIDTH_CJK_UNIFIED_EX_A
+    + FULLWIDTH_CJK_UNIFIED_EX_B
+    + FULLWIDTH_CJK_COMPATI
 )
 
 FULLWIDTH_CODES = (
@@ -949,16 +952,29 @@ def run_ttx(*args):
     subprocess.run([shutil.which("ttx"), *args], check=True)
 
 
-def prune_unused_glyphs(_dst_ttf):
-    """どこからも使われないグリフを取り除く（fontTools の subset を使う）
+def run_fonttools_script(*args):
+    """fontTools を使うスクリプトを実行し、失敗したらその場で止める
 
     fontTools は FontForge の Python には無いので、ttx と同じ場所（uv の仮想環境）の
-    Python で prune_unused_glyphs.py を実行する。
+    Python で実行する。
     """
-    deco_print(f"prune unused glyphs: {_dst_ttf}")
     scripts = os.path.dirname(shutil.which("ttx"))
     python = shutil.which("python", path=scripts)
-    subprocess.run([python, "./prune_unused_glyphs.py", _dst_ttf], check=True)
+    subprocess.run([python, *args], check=True)
+
+
+def prune_unused_glyphs(_dst_ttf):
+    """どこからも使われないグリフを取り除く（fontTools の subset を使う）"""
+    deco_print(f"prune unused glyphs: {_dst_ttf}")
+    run_fonttools_script("./prune_unused_glyphs.py", _dst_ttf)
+
+
+def add_variation_sequences(_dst_ttf):
+    """異体字シーケンス（IVS）で jp04 の置換先の字形を選べるようにする（fontTools を使う）"""
+    deco_print(f"add variation sequences: {_dst_ttf}")
+    run_fonttools_script(
+        "./add_variation_sequences.py", SOURCE + "/" + MPLUS_REGULAR_FONT, _dst_ttf
+    )
 
 
 def fix_xAvgCharWidth(_dst_ttf):
@@ -1050,6 +1066,7 @@ def build_font(_f, mplus_cells):
 
     if PRUNE_UNUSED_GLYPHS:
         prune_unused_glyphs(fontpath)
+    add_variation_sequences(fontpath)
     fix_xAvgCharWidth(fontpath)
 
     deco_print("Generate {} completed.".format(_f.get("name")))

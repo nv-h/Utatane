@@ -139,7 +139,7 @@ python test/font_compare.py --visual -f1 v1.2.1_Utatane-Regular -f2 v1.3.0_Utata
 - 漢字（`prepare_mplus_kanji.py`）: V2 の漢字は M+ の Bold を em の中心付近（x 500, y 380）を基準に約0.976倍し、外側の角を半径約10で丸めたもの。M+ 1m から同じように作り、`sourceFonts/mplus-1m-{regular,bold}-kanji.ttf` に書き出す。Bold は M+ 1m Bold を縮めて半径10で丸める（V2 とほぼ同じ）。Regular は M+ 1m Regular を縮め、今の -30 と同じ太さになるよう3単位太らせ、半径8で丸める。`utatane.py` はやさしさゴシックにある漢字をこれで置き換える（`MPLUS_KANJI`）。jp04（JIS2004 字形）の置換先の字形（150字。cmap に無く GSUB でだけ届く）も、M+ の jp04 から同じように作り（漢字フォントに GSUB の jp04 を残す）、置換前の字から辿って置き換える（`jp04_alternates()`）
 - Regular のかな系（`repair_regular_kana.py`）: V2 から一様に15単位削り（白い部分の角は尖らせる）、外側の角を半径8で丸めた形で、-30 のかな系を置き換える。結果の -30 をコミットしている
   - V2 には濁点・半濁点が本体と1つの輪郭につながっている字（げ・ぜ・ば・ぱ・ザ）があり、削るだけではつながったまま残る。作り直す前の -30（commit `f2eda0e`。濁点が別の輪郭）を手本に、つなぎ目で切り離す（`outline_morph.separate_strokes()`）。本体と濁点は手本の形に収め、半濁点の輪は手本に継ぎ目のトンガリがあるので、塊どうしの中間から15単位離す
-- どちらも時間がかかる（漢字は数十分）ので、ソースや手順を変えたときに実行して結果をコミットする。当てはめの確かめ方（`outline_morph.check_fit()`。面積の差・範囲・線どうしの離れ `FIT_GAP`）だけを変えたときは、`prepare_mplus_kanji.py --recheck` で書き出し済みの漢字を確かめ直し、だめな字だけを折れ線に替えられる。前後の比較は `uv run python analysis/source_fix_report.py`（`tmp/source-fix/source_fix.html`。-30 の修正前後と V2、漢字の置き換え前後と元の M+）
+- どちらも時間がかかる（漢字は数十分）ので、ソースや手順を変えたときに実行して結果をコミットする。当てはめの確かめ方（`outline_morph.check_fit()`。面積の差・範囲・線どうしの離れ `FIT_GAP`）だけを変えたときは、`prepare_mplus_kanji.py --recheck` で書き出し済みの漢字を確かめ直し、だめな字だけを折れ線に替えられる。漢字の対象（`KANJI_RANGES`）を広げたときは、`--add-missing` で書き出し済みのものに無い字だけを作って足せる。前後の比較は `uv run python analysis/source_fix_report.py`（`tmp/source-fix/source_fix.html`。-30 の修正前後と V2、漢字の置き換え前後と元の M+）
 
 ### 迷子の点（`remove_degenerate_contours()`）
 `YasashisaGothicBold-V2_-30.ttf` には、作成時の FontForge の Change Weight（-30）で残った1点だけの輪郭が約7万5千個あります（元の `YasashisaGothicBold-V2.ttf` には無い。同じ処理で再現する）。描画はされませんが、グリフの範囲を押し広げ、ファイルを大きくするため、和文の取り込み時と後処理で取り除いています。
@@ -160,6 +160,10 @@ python test/font_compare.py --visual -f1 v1.2.1_Utatane-Regular -f2 v1.3.0_Utata
 文字（cmap）からも GSUB の置換からも届かないグリフ（やさしさゴシックの縦書き用・旧字形のうち、置換の規則が無くなったものなど約1100個）を、生成後に fontTools の subset で取り除きます。描画はされませんが、head の字面範囲を広げ、ファイルを大きくするためです。名前・OS/2・Mac 用 cmap などは変えません。
 - FontForge の Python には fontTools が無いので、`ttx` と同じ場所（uv の仮想環境）の Python で実行します
 - 残すには `--keep-unused-glyphs` を付けて実行するか、`utatane.py` の `PRUNE_UNUSED_GLYPHS` を `False` にします
+
+### 異体字シーケンス（`add_variation_sequences.py`）
+M+ 1m にある異体字シーケンス（IVS。cmap format 14）286件のうち、jp04（JIS2004 字形）の置換先と同じ字形を指す263件を、生成後に fontTools で付けます。字形は jp04 用に作り直したものをそのまま使います。
+- 付けていないもの: 字形が Utatane に無い17件（叉・咬・廻・釜・鍵 など16字）と、基本の字形をそのまま指す6件（対応が無くても同じ字形で表示される）
 
 ### xAvgCharWidth修正（`fix_xAvgCharWidth()`）
 OS/2 の xAvgCharWidth を、`ttx`コマンドで半角幅（500）に書き換えます。`ttx`が失敗した場合はその場でエラーになります。
@@ -197,6 +201,7 @@ uv run python analysis/release_diff_report.py --current 今回=dist
 - `utatane.py`: メインのフォント生成スクリプト
 - `width_policy.py`: 文字ごとの送り幅（セル数）の方針
 - `prune_unused_glyphs.py`: 使われないグリフを取り除く後処理（fontTools）
+- `add_variation_sequences.py`: 異体字シーケンス（IVS）を付ける後処理（fontTools）
 - `box_braille.py`: M+ に無い罫線素片と点字を描く
 - `outline_morph.py`: 輪郭を一様に削る・太らせる・角を丸める道具（距離の等高線）
 - `prepare_mplus_kanji.py`: M+ 1m から漢字の輪郭を作る（`sourceFonts/mplus-1m-*-kanji.ttf`）

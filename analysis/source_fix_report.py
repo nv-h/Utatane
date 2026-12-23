@@ -34,7 +34,12 @@ REGULAR = "YasashisaGothicBold-V2_-30.ttf"
 BOLD = "YasashisaGothicBold-V2.ttf"
 MPLUS = {"Regular": "mplus-1m-regular.ttf", "Bold": "mplus-1m-bold.ttf"}
 KANJI = {"Regular": "mplus-1m-regular-kanji.ttf", "Bold": "mplus-1m-bold-kanji.ttf"}
-KANJI_RANGES = ((0x4E00, 0x9FCF), (0x3400, 0x4DBF), (0xF900, 0xFAFF))
+KANJI_RANGES = (
+    (0x4E00, 0x9FCF),
+    (0x3400, 0x4DBF),
+    (0xF900, 0xFAFF),
+    (0x20000, 0x2A6DF),
+)
 GRID = 4
 COLS = np.arange(-120, 1120, GRID) + 0.37
 ROWS = np.arange(-300, 960, GRID) + 0.61

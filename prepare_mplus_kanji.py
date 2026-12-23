@@ -6,7 +6,7 @@ Regular（YasashisaGothicBold-V2_-30.ttf）はそれを Change Weight で細く�
 画の継ぎ目でトンガリや欠けが出ていた。そこで漢字は M+ 1m から次のように作り直す:
 - Bold: M+ 1m Bold を同じように縮め、角を半径 10 で丸める（V2 とほぼ同じ形・太さ）
 - Regular: M+ 1m Regular を同じように縮め、縁を一様に 3 単位太らせ（今の -30 と同じ太さ）、角を半径 8 で丸める
-対象は、やさしさゴシックにあり M+ 1m にもある漢字（CJK 統合漢字・拡張 A・互換漢字）と、
+対象は、やさしさゴシックにあり M+ 1m にもある漢字（CJK 統合漢字・拡張 A・拡張 B・互換漢字）と、
 その jp04（JIS2004 字形）の置換先の字形（M+ とやさしさゴシックで同じ150字。GSUB の jp04 を残して書き出す）。
 
 丸めや太らせは outline_morph.py で行い、FontForge で曲線に当てはめる（当てはめで形が変わる字は、
@@ -16,6 +16,7 @@ Regular（YasashisaGothicBold-V2_-30.ttf）はそれを Change Weight で細く�
 リポジトリ直下で、uv 経由で実行する:
     uv run python prepare_mplus_kanji.py
     uv run python prepare_mplus_kanji.py --weight Regular --limit 50 --output-dir tmp/kanji  # 一部だけ試す
+    uv run python prepare_mplus_kanji.py --add-missing  # 書き出し済みのものに無い字だけを作って足す
     uv run python prepare_mplus_kanji.py --recheck  # 書き出し済みのものを確かめ直し、だめな字を折れ線にする
 """
 
@@ -45,7 +46,12 @@ SOURCE = REPO / "sourceFonts"
 YASASHISA = SOURCE / "YasashisaGothicBold-V2.ttf"
 SCALE = 0.976
 CENTER = np.array([500.0, 380.0])
-KANJI_RANGES = ((0x4E00, 0x9FCF), (0x3400, 0x4DBF), (0xF900, 0xFAFF))
+KANJI_RANGES = (
+    (0x4E00, 0x9FCF),
+    (0x3400, 0x4DBF),
+    (0xF900, 0xFAFF),
+    (0x20000, 0x2A6DF),
+)
 WEIGHTS = {
     # 太さ: 元のフォント, 太らせる量, 角の丸めの半径, 書き出す先
     "Regular": ("mplus-1m-regular.ttf", 3.0, 8.0, "mplus-1m-regular-kanji.ttf"),
@@ -106,7 +112,7 @@ def check_all(fitted_path, outlines, jobs):
         return dict(pool.imap_unordered(check, outlines.items(), chunksize=8))
 
 
-def build(weight, limit, fontforge, jobs, output_dir, recheck):
+def build(weight, limit, fontforge, jobs, output_dir, recheck, add_missing):
     source, grow, radius, target = WEIGHTS[weight]
     mplus = TTFont(SOURCE / source)
     have = mplus.getBestCmap()
@@ -134,6 +140,19 @@ def build(weight, limit, fontforge, jobs, output_dir, recheck):
     names = [have[cp] for cp in cps]
     alternates = sorted(set(jp04_alternates(mplus).values()))
     names += alternates
+    if add_missing:
+        # 書き出し済みの字はそのまま写し、無い字だけを加工する。グリフ名は M+ の番号から
+        # 付くので、対象の字が増えても変わらない
+        done = TTFont(output_dir / target)
+        ready = set(done.getGlyphOrder())
+        for name in names:
+            if name in ready:
+                copy_glyph(done, mplus, name)
+        names = [name for name in names if name not in ready]
+        alternates = [name for name in alternates if name not in ready]
+        if not names:
+            print(f"{weight}: 足りない字はありません", flush=True)
+            return
     print(
         f"{weight}: {len(names)} 字（うち jp04 の字形 {len(alternates)}）を加工中 …",
         flush=True,
@@ -170,7 +189,13 @@ def main():
     parser.add_argument("--jobs", type=int, default=8)
     parser.add_argument("--fontforge", default=default_fontforge())
     parser.add_argument("--output-dir", type=Path, default=SOURCE)
-    parser.add_argument(
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--add-missing",
+        action="store_true",
+        help="書き出し済みのものに無い字だけを作って足す（対象の範囲を広げたとき）",
+    )
+    mode.add_argument(
         "--recheck",
         action="store_true",
         help="当てはめ直さず、書き出し済みのものを確かめ直して、だめな字を折れ線にする",
@@ -179,7 +204,13 @@ def main():
     args.output_dir.mkdir(parents=True, exist_ok=True)
     for weight in args.weight or list(WEIGHTS):
         build(
-            weight, args.limit, args.fontforge, args.jobs, args.output_dir, args.recheck
+            weight,
+            args.limit,
+            args.fontforge,
+            args.jobs,
+            args.output_dir,
+            args.recheck,
+            args.add_missing,
         )
 
 

@@ -136,6 +136,25 @@ class TestGlyphs(unittest.TestCase):
                         )
                 self.assertEqual([], wrong)
 
+    def test_variation_sequences(self):
+        """異体字シーケンス263件があり、すべて元の字の jp04 の置換先を指す"""
+        for name, font in self.fonts.items():
+            with self.subTest(font=name):
+                alternates = jp04_alternates(font)
+                sequences = [
+                    (codepoint, selector, g.glyphname)
+                    for g in font.glyphs()
+                    for codepoint, selector, _ in g.altuni or ()
+                    if selector != -1
+                ]
+                self.assertEqual(263, len(sequences))
+                wrong = [
+                    f"U+{codepoint:04X} U+{selector:04X}: {glyphname}"
+                    for codepoint, selector, glyphname in sequences
+                    if alternates.get(codepoint) != glyphname
+                ]
+                self.assertEqual([], wrong)
+
     def test_kanji_kou_keeps_full_size_outline(self):
         """航は細い突起による縮小で字面がつぶれない"""
         for name, font in self.fonts.items():
