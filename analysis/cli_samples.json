@@ -1,0 +1,162 @@
+[
+ {
+  "id": "polars",
+  "group": "表組み",
+  "title": "Polars（既定の表）",
+  "kind": "実出力",
+  "source": "polars 2.2.0",
+  "text": "shape: (3, 4)\n┌────────────┬────────┬────────────┬────────────┐\n│ 製品       ┆ price  ┆ date       ┆ tags       │\n│ ---        ┆ ---    ┆ ---        ┆ ---        │\n│ str        ┆ i64    ┆ date       ┆ list[str]  │\n╞════════════╪════════╪════════════╪════════════╡\n│ ノートPC   ┆ 128000 ┆ 2025-03-21 ┆ [\"a\", \"b\"] │\n│ マウス     ┆ 2980   ┆ 2025-03-21 ┆ [\"c\"]      │\n│ キーボード ┆ null   ┆ 2025-03-21 ┆ []         │\n└────────────┴────────┴────────────┴────────────┘"
+ },
+ {
+  "id": "polars_full",
+  "group": "表組み",
+  "title": "Polars（UTF8_FULL、行の区切りあり）",
+  "kind": "実出力",
+  "source": "polars 2.2.0",
+  "text": "shape: (2, 4)\n┌──────────┬────────┬────────────┬────────────┐\n│ 製品     ┆ price  ┆ date       ┆ tags       │\n│ ---      ┆ ---    ┆ ---        ┆ ---        │\n│ str      ┆ i64    ┆ date       ┆ list[str]  │\n╞══════════╪════════╪════════════╪════════════╡\n│ ノートPC ┆ 128000 ┆ 2025-03-21 ┆ [\"a\", \"b\"] │\n├╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌┤\n│ マウス   ┆ 2980   ┆ 2025-03-21 ┆ [\"c\"]      │\n└──────────┴────────┴────────────┴────────────┘"
+ },
+ {
+  "id": "duckdb",
+  "group": "表組み",
+  "title": "DuckDB",
+  "kind": "実出力",
+  "source": "duckdb 2.0.1",
+  "text": "┌───────┬─────────┬──────────────┐\n│  id   │  名前   │      v       │\n│ int32 │ varchar │ decimal(3,2) │\n├───────┼─────────┼──────────────┤\n│     1 │ りんご  │         3.14 │\n│     2 │ banana  │         2.71 │\n└───────┴─────────┴──────────────┘"
+ },
+ {
+  "id": "rich_tables",
+  "group": "表組み",
+  "title": "Rich の表（HEAVY_HEAD / ROUNDED / DOUBLE / HEAVY_EDGE / MINIMAL_HEAVY_HEAD）",
+  "kind": "実出力",
+  "source": "rich 15.0.0",
+  "text": "   HEAVY_HEAD           ROUNDED            DOUBLE\n┏━━━━━━━━━┳━━━━━┓  ╭─────────┬─────╮  ╔═════════╦═════╗\n┃ 名前    ┃  値 ┃  │ 名前    │  値 │  ║ 名前    ║  値 ║\n┡━━━━━━━━━╇━━━━━┩  ├─────────┼─────┤  ╠═════════╬═════╣\n│ Regular │ 400 │  │ Regular │ 400 │  ║ Regular ║ 400 ║\n│ 太字    │ 700 │  │ 太字    │ 700 │  ║ 太字    ║ 700 ║\n└─────────┴─────┘  ╰─────────┴─────╯  ╚═════════╩═════╝\n   DOUBLE_EDGE        HEAVY_EDGE      MINIMAL_HEAVY_HEA\n╔═════════╤═════╗  ┏━━━━━━━━━┯━━━━━┓          D\n║ 名前    │  値 ║  ┃ 名前    │  値 ┃            ╷\n╟─────────┼─────╢  ┠─────────┼─────┨    名前    │  値\n║ Regular │ 400 ║  ┃ Regular │ 400 ┃  ╺━━━━━━━━━┿━━━━━╸\n║ 太字    │ 700 ║  ┃ 太字    │ 700 ┃    Regular │ 400\n╚═════════╧═════╝  ┗━━━━━━━━━┷━━━━━┛    太字    │ 700\n                                                ╵"
+ },
+ {
+  "id": "pip",
+  "group": "進捗",
+  "title": "pip のダウンロード",
+  "kind": "実出力",
+  "source": "pip 26.3.1 が同梱する rich で同じ列構成を描画（速度と残り時間は止めた状態）",
+  "text": "Collecting pip\n  Downloading pip-26.3.1-py3-none-any.whl (1.8 MB)\n     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0.0/1.8 MB ? eta -:--:--\n     ━━━━━━━━━━━━━╺━━━━━━━━━━━━━━━━━━━━━━━━━━ 0.6/1.8 MB ? eta -:--:--\n     ━━━━━━━━━━━━━━━━━━━━━━━━━━╺━━━━━━━━━━━━━ 1.2/1.8 MB ? eta -:--:--\n     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.8/1.8 MB ? eta -:--:--\nInstalling collected packages: pip\nSuccessfully installed pip-26.3.1"
+ },
+ {
+  "id": "tqdm",
+  "group": "進捗",
+  "title": "tqdm",
+  "kind": "実出力",
+  "source": "tqdm 4.70.2 の format_meter",
+  "text": "epoch 3:   0%|                                 | 0/1000 [00:00<?, ?it/s]\nepoch 3:  14%|███                   | 137/1000 [00:00<00:04, 206.83it/s]\n学習中:  37%|████████▍              | 366/1000 [00:01<00:03, 208.80it/s]\nepoch 3:  52%|███████████▌          | 523/1000 [00:02<00:02, 209.16it/s]\nepoch 3:  78%|█████████████████▏    | 784/1000 [00:03<00:01, 209.44it/s]\nepoch 3: 100%|█████████████████████| 1000/1000 [00:04<00:00, 209.56it/s]"
+ },
+ {
+  "id": "winget",
+  "group": "進捗",
+  "title": "winget（上3本: VT有効、下2本: VT無効）",
+  "kind": "再現",
+  "source": "microsoft/winget-cli ExecutionProgress.cpp の計算式で組み立て",
+  "text": "  ███▉                            1024 KB / 7.68 MB\n  ██████████████▎                 3.66 MB / 7.68 MB\n  ██████████████████████████████  7.68 MB / 7.68 MB\n  ████████████▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒  3.23 MB / 7.68 MB\n  ██████████████████████████████  100%"
+ },
+ {
+  "id": "spinners",
+  "group": "進捗",
+  "title": "スピナー（cli-spinners 由来、Rich が収録）",
+  "kind": "公式ソース・スナップショット",
+  "source": "rich 15.0.0 の SPINNERS",
+  "text": "dots          ⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏\ndots2         ⣾ ⣽ ⣻ ⢿ ⡿ ⣟ ⣯ ⣷\ndots12        ⢀⠀ ⡀⠀ ⠄⠀ ⢂⠀ ⡂⠀ ⠅⠀ ⢃⠀ ⡃⠀ ⠍⠀ ⢋⠀ ⡋⠀ ⠍⠁ ⢋⠁ ⡋⠁\nline          - \\ | /\nstar          ✶ ✸ ✹ ✺ ✹ ✷\ngrowVertical  ▁ ▃ ▄ ▅ ▆ ▇ ▆ ▅ ▄ ▃\ngrowHorizontal▏ ▎ ▍ ▌ ▋ ▊ ▉ ▊ ▋ ▌ ▍ ▎\narc           ◜ ◠ ◝ ◞ ◡ ◟\ncircleHalves  ◐ ◓ ◑ ◒\nsquareCorners ◰ ◳ ◲ ◱\ntriangle      ◢ ◣ ◤ ◥\narrow3        ▹▹▹▹▹ ▸▹▹▹▹ ▹▸▹▹▹ ▹▹▸▹▹ ▹▹▹▸▹ ▹▹▹▹▸\ntoggle        ⊶ ⊷"
+ },
+ {
+  "id": "bubbles",
+  "group": "進捗",
+  "title": "Bubble Tea のスピナーと進捗棒",
+  "kind": "公式ソース・スナップショット",
+  "source": "charmbracelet/bubbles spinner, progress",
+  "text": "Dot    ⣾ ⣽ ⣻ ⢿ ⡿ ⣟ ⣯ ⣷\nPulse  █ ▓ ▒ ░\nPoints ∙∙∙ ●∙∙ ∙●∙ ∙∙●\nMeter  ▱▱▱ ▰▱▱ ▰▰▱ ▰▰▰\n██████████████▌░░░░░░░░░░░░░░░░  46%"
+ },
+ {
+  "id": "claude",
+  "group": "LLM の CLI",
+  "title": "Claude Code",
+  "kind": "再現",
+  "source": "起動ロゴは手元の claude 2.1.357 の実行ファイル内の文字列。本文は同ツールの表示を手で再現（スピナーの記号は公開 issue・記事による）",
+  "text": "▐▛███▛█   Claude Code\n▝▜██████▀  ~/sources/Utatane\n ▝▝   ▝▝\n\n❯ 罫線の途切れを直して\n\n⏺ utatane.py を確認します。\n\n⏺ Read(utatane.py)\n  ⎿  Read 1100 lines\n\n⏺ Update(width_policy.py)\n  ⎿  Added 2 lines, removed 1 line\n     60 -    return None\n     60 +    return 1  # 端末のセル幅\n\n  ☒ 原因を調べる\n  ☐ テストを実行する\n\n✻ Thinking… (12s · ↓ 1.2k tokens · esc to interrupt)\n· ✢ ✳ ✶ ✻ ✽\n────────────────────────────────────────────────────────\n❯ \n────────────────────────────────────────────────────────\n  ⏵⏵ accept edits on (shift+tab to cycle)"
+ },
+ {
+  "id": "codex",
+  "group": "LLM の CLI",
+  "title": "OpenAI Codex CLI",
+  "kind": "公式ソース・スナップショット",
+  "source": "openai/codex 11be221 の codex-rs/tui スナップショットから抜粋（枠の幅だけ詰めた）",
+  "text": "╭──────────────────────────────────────────────────────────╮\n│ ✨ Update available! 0.0.0 -> 9.9.9                      │\n│ See full release notes:                                  │\n│ https://github.com/openai/codex/releases/latest          │\n╰──────────────────────────────────────────────────────────╯\n\n• Updated Plan\n  └ ✔ Investigate existing error paths\n    □ Harden Grafana client error handling\n    □ Document the retry behavior\n\n• Explored\n  └ Search Change Approved\n    Read diff_render.rs\n\n• Ran echo\n  │ this_is_a_very_long_si\n  │ … +2 lines\n  └ error: first line on stderr\n\n  Context window:      [███████░░░░░░░░░░░░░] 35% left (172K used / 258K)\n\n› Summarize recent commits\n  ←/→ tabs · ↑/↓/j/k select · esc close"
+ },
+ {
+  "id": "gemini",
+  "group": "LLM の CLI",
+  "title": "Gemini CLI",
+  "kind": "公式ソース・スナップショット",
+  "source": "google-gemini/gemini-cli 2c4e541 の AppHeader / ToolGroupMessage スナップショット",
+  "text": " ▝▜▄      ▗█▀▀▜▙▝█▛▀▀▌▜██▖▟██▘▜█▘▜██▖▝█▛▝█▛\n   ▝▜▄    █▌     █▙▟  ▐█▝█▛▐█ ▐█ ▐█▝█▖█▌ █▌\n  ▗▟▀     ▜▙ ▝█▛ █▌▝ ▖▐█   ▐█ ▐█ ▐█ ▝██▌ █▌\n ▝▀        ▀▀▀▀▘▝▀▀▀▀▘▀▀▘  ▀▀▘▀▀▘▀▀▘ ▝▀▀▝▀▀\n\n╭──────────────────────────────────────────────────────────╮\n│ ✓  read_file Read a file                                 │\n│ ⊶  run_shell_command Run command                         │\n│ o  write_file Write to file                              │\n╰──────────────────────────────────────────────────────────╯\n✦ 罫線の幅を確認しました。"
+ },
+ {
+  "id": "opencode",
+  "group": "LLM の CLI",
+  "title": "opencode",
+  "kind": "再現",
+  "source": "anomalyco/opencode 0ba8cb0 の記号（spinner-frames.ts、tool.ts、prompt/index.tsx）で組み立て",
+  "text": "┃\n┃  罫線の途切れを直して\n┃\n  → Read utatane.py\n  ✱ Grep \"0x25\" (12 matches)\n  ⚙ Updating todos…\n  △ Permission required\n  ⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏\n┃ Build  opencode\n╹▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀\n  ▣  Build · 12.3s"
+ },
+ {
+  "id": "llm_text",
+  "group": "LLM の CLI",
+  "title": "LLM が回答に書きがちな図・一覧",
+  "kind": "再現",
+  "source": "よくある書き方の例",
+  "text": "┌───────────┐     ┌───────────┐     ┌───────────┐\n│  Browser  │────▶│    API    │────▶│    DB     │\n└───────────┘     └─────┬─────┘     └───────────┘\n                        │ ①非同期\n                        ▼\n                  ┌───────────┐\n                  │   Queue   │◀──── 再試行 ↺\n                  └───────────┘\nsrc/\n├── main.py      ← ここから開始\n│   └── utils/   → 共通処理\n└── tests/\n\n✅ 完了   ❌ 失敗   ⚠ 注意   ✓ OK   ✗ NG   ★★★☆☆\n進捗: ▓▓▓▓▓▓▓░░░ 70%   • 項目  ◦ 項目  ▸ 詳細  ≈ ≠ ≤ ≥"
+ },
+ {
+  "id": "rich_tree",
+  "group": "開発ツール",
+  "title": "Rich の木構造",
+  "kind": "実出力",
+  "source": "rich 15.0.0",
+  "text": "📁 utatane\n├── 📁 dist\n│   ├── 📄 Utatane-Regular.ttf\n│   └── 📄 Utatane-Bold.ttf\n└── 🐍 utatane.py"
+ },
+ {
+  "id": "rich_tb",
+  "group": "開発ツール",
+  "title": "Rich のトレースバック",
+  "kind": "実出力",
+  "source": "rich 15.0.0（パスは書き換えた）",
+  "text": "╭──────────────── Traceback (most recent call last) ─────────────────╮\n│ /home/user/app/main.py:45 in load                                  │\n│                                                                    │\n│   44 │   from rich.traceback import Traceback                      │\n│ ❱ 45 │   try: {}[\"font\"]                                           │\n│   46 │   except KeyError: c.print(Traceback(show_locals=False,widt │\n╰────────────────────────────────────────────────────────────────────╯\nKeyError: 'font'"
+ },
+ {
+  "id": "btop",
+  "group": "開発ツール",
+  "title": "btop 風の監視画面",
+  "kind": "再現",
+  "source": "aristocratos/btop btop_draw.cpp の記号（枠・点字グラフ・メーター）で組み立て",
+  "text": "╭─┐¹cpu┌─────────────────────┬────────────┐↑↓┌─────╮\n│       ⢀⣀   ⣠⣤⡀     ⢀⣴⣶⣄     │ C0 ■■■■■■      62%  │\n│ ⢀⣠⣤⣶⣾⣿⣿⣶⣤⣾⣿⣿⣷⣤⣀⣠⣴⣾⣿⣿⣿⣷⣄⡀    │ C1 ■■■         31%  │\n│ ⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣦  │ C2 ■■■■■       48%  │\n├─┐²mem┌─────────────────────┴─────────────────────┤\n│ Used ▄▄▄▄▟▟██▀▀▘ 11.2 GiB ╎ swap 0 ↵              │\n╰───────────────────────────────────────────────────╯"
+ },
+ {
+  "id": "plotext",
+  "group": "開発ツール",
+  "title": "plotext（点字のグラフ）",
+  "kind": "実出力",
+  "source": "plotext 5.3.2",
+  "text": "     ┌─────────────────────────────────────────────────────────┐\n 1.00┤     ⢀⠔⠊⠉⠉⠒⠤⣀                            ⢀⠤⠒⠉⠉⠑⠢⢄        │\n 0.67┤    ⡠⠃       ⠑⢄                        ⢀⠔⠁       ⠑⢆      │\n     │  ⡠⠊           ⠱⡀                     ⢠⠊           ⢣     │\n 0.33┤ ⡔⠁             ⠸⡀                   ⡰⠁             ⠱⡀   │\n 0.00┤⠎                ⠑⡄                ⢀⠜                ⠘⢄  │\n-0.33┤                  ⠈⢆              ⡠⠊                  ⠈⠢⡀│\n     │                    ⠑⡄          ⢀⠜                      ⠈│\n-0.67┤                     ⠈⠢⡀       ⡠⠊                        │\n-1.00┤                       ⠈⠑⢄⣀⣀⡠⠔⠊                          │\n     └┬─────────────┬─────────────┬─────────────┬─────────────┬┘\n     1.0          15.8          30.5          45.2         60.0 "
+ },
+ {
+  "id": "lazygit",
+  "group": "開発ツール",
+  "title": "lazygit のコミットグラフ",
+  "kind": "再現",
+  "source": "jesseduffield/lazygit cell.go の記号で組み立て",
+  "text": "◎─╮  Merge branch 'fix-width'\n│ ○  罫線を半角にする\n│ ○  テストを足す\n○ │  README を直す\n○─╯  v1.2.1\n○    v1.2.0"
+ },
+ {
+  "id": "matrix",
+  "group": "文字一覧",
+  "title": "罫線・ブロック・点字のつながり",
+  "kind": "再現",
+  "source": "確認用",
+  "text": "┌─┬─┐ ┏━┳━┓ ╔═╦═╗ ╭─┬─╮ ┍━┯━┑ ┎─┰─┒ ╒═╤═╕ ╓─╥─╖\n├─┼─┤ ┣━╋━┫ ╠═╬═╣ ├─┼─┤ ┝━┿━┥ ┠─╂─┨ ╞═╪═╡ ╟─╫─╢\n└─┴─┘ ┗━┻━┛ ╚═╩═╝ ╰─┴─╯ ┕━┷━┙ ┖─┸─┚ ╘═╧═╛ ╙─╨─╜\n┄┄┄ ┅┅┅ ┈┈┈ ┉┉┉ ╌╌╌ ╍╍╍ ╶─╴ ╺━╸ ╼━╾ ╱╲╳\n▁▂▃▄▅▆▇█ █▉▊▋▌▍▎▏ ░░░▒▒▒▓▓▓███ ▀▄▀▄ ▚▞▚▞ ▖▗▘▝▙▟▛▜\n████\n████ ⣿⣿⣿⣿ ⡇⢸ ⣀⣤⣶⣿"
+ }
+]

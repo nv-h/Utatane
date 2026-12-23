@@ -1,0 +1,31 @@
+{
+  "archives": [
+    {"id":"063a-ttf","file":"mplus-TESTFLIGHT-063a.tar.xz","date":"2019-04-23","sha256":"44eb973b4b6aff574de454db105ddc23e6749c2294734bd9cb1e0d734e4cdd79","license":"mplus","candidate":"yes"},
+    {"id":"063-otf","file":"063-OTF.tar.xz","date":"2019-12-07","sha256":"b1a98b24e034ff26d7cb957d904f1d49bbffc004c732eadc822e140b99f98ce1","license":"mplus","candidate":"yes"},
+    {"id":"063-otf-overlap","file":"063-OTF-NO_REMOVE_OVERLAP.tar.xz","date":"2019-12-07","sha256":"662648f028a3372b9c36b88bd5f980affdbc575bcaf36779c4d68591f0f2d53b","license":"mplus","candidate":"yes"},
+    {"id":"063-glyphs","file":"mplus-1p-063-NO_REMOVE_OVERLAP.glyphs.zip","date":"2019-10-05","sha256":"362a73280c7aba3a440a277b2b9db2dcff9bd4666fd40ac2589d2f2a43308543","license":"mplus","candidate":"source"},
+    {"id":"063-without-kana-kanji","file":"063-WITHOUT_KANA_AND_KANJI.tar.xz","date":"2019-12-16","sha256":"13c3323ef42a53e5cbe97532258790fc43d1f7bad72ca5bec93a89fb1edf60d9","license":"mplus","candidate":"yes"},
+    {"id":"063-debian","file":"fonts-mplus_063.orig.tar.xz","url":"https://deb.debian.org/debian/pool/main/f/fonts-mplus/fonts-mplus_063.orig.tar.xz","date":"2017-10-25","sha256":"149a5c97c35624d79ffb3cbbdd56559319085229acaf72b49b56adc5ede0979c","license":"mplus","candidate":"yes"},
+    {"id":"063b-backup","file":"mplus-TESTFLIGHT-063b.tar.gz","url":"https://raw.githubusercontent.com/coz-m/MPLUS_FONTS/b174f3a50eb60800bd033797d047887bad2b83f0/obsolete/mplus-TESTFLIGHT-063b.tar.gz","date":"2024-08-04","sha256":"48afb2d5a23eb3d3012c3058e9074dea04f3370d828ed3286663204d21ff22f0","license":"mplus","candidate":"yes"}
+  ],
+  "repos": {
+    "coz-m": "coz-m/MPLUS_FONTS",
+    "oschrenk": "oschrenk/mplus-outline-fonts",
+    "rayshan": "rayshan/mplus-fonts",
+    "googlefonts": "googlefonts/MPLUS_1P",
+    "mandel59": "mandel59/mplus_build",
+    "mandel59-scripts": "mandel59/mplus_scripts"
+  },
+  "snapshots": [
+    {"id":"oschrenk-vendor","repo":"oschrenk","commit":"048bd6bc1c0c434aeb9194babcfad8b10f4557f9","license":"mplus","candidate":"yes","paths":["*.ttf","LICENSE_E","LICENSE_J","README_E"]},
+    {"id":"rayshan-first","repo":"rayshan","commit":"d0dcae43c6c085e962bd49d7436649fb15c24cd7","license":"OFL-1.1","candidate":"no","paths":["*.ttf","LICENSE.md","README.md"]},
+    {"id":"rayshan-final","repo":"rayshan","commit":"0d4459efc913a91f33c3f08b219a5a95d282c7b8","license":"OFL-1.1","candidate":"no","paths":["fonts/*.ttf","OFL.txt","README.md"]},
+    {"id":"coz-first-source","repo":"coz-m","commit":"471cde99a88a702223cd4d4d8a6e0e64de850c21","license":"unverified","candidate":"no","paths":["sources/MPLUS.glyphs","README.md"]},
+    {"id":"coz-pre-ofl","repo":"coz-m","commit":"000cf9b794eaa9c694f72e58926f85976f7278f0","license":"unverified","candidate":"no","paths":["sources/*.glyphs","fonts/otf/*.otf","fonts/ttf/*.ttf","fonts/variable_fonts/*.ttf","README.md"]},
+    {"id":"coz-first-ofl","repo":"coz-m","commit":"439cac1876d58a2aa1ba398f2bd05ecd0af4f6bf","license":"OFL-1.1","candidate":"no","paths":["OFL.txt","fonts/ttf/Mplus1p-Regular.ttf"]},
+    {"id":"coz-testflight","repo":"coz-m","commit":"7973640209e70148589015a2d78c51d07a6d6004","license":"OFL-1.1","candidate":"no","paths":["fonts/ttf/*.ttf","sources/*.glyphs","OFL.txt"]},
+    {"id":"coz-master","repo":"coz-m","commit":"43c1ea93d7de7852217f4ea9952c3ad7b87849ac","license":"OFL-1.1","candidate":"no","paths":["fonts/*/variable/*.ttf","sources/MPLUSKanji/MPLUS-Kanji.glyphs","OFL.txt"]},
+    {"id":"coz-063a-reupload","repo":"coz-m","commit":"43c1ea93d7de7852217f4ea9952c3ad7b87849ac","license":"mplus","candidate":"yes","paths":["supplements/mplus-TESTFLIGHT-063a/*"]},
+    {"id":"googlefonts-svg-backup","repo":"googlefonts","commit":"7caa96d1a9979bd016d24683fbce729de7c6688c","license":"mplus (obsolete/release)","candidate":"source","paths":["sources/obsolete/svg.d/kanji/*","sources/obsolete/release/LICENSE_?","sources/obsolete/scripts/Codemap.pm","sources/obsolete/scripts/SVG.pm","sources/obsolete/scripts/build-ttf.py","OFL.txt","README.md"],"omit_suffixes":[".ai"]}
+  ]
+}
