@@ -9,7 +9,8 @@
 
 リポジトリ直下で、uv 経由で実行する:
     uv run python analysis/cli_display_report.py \
-        --version v1.2.1=tmp/releases/Utatane_v1.2.1 --version 今回=dist
+        --version v1.3.2=tmp/versions/Utatane_v1.3.2 --version 今回=dist
+過去の版のフォントは analysis/build_version.py で作れる。
 """
 
 import argparse

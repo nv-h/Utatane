@@ -1,8 +1,8 @@
 # プログラミング用フォント Utatane
 
-![on Windows](screenshots/ss1.png)
+![Utatane の表示見本](screenshots/ss1.png)
 
-（Color scheme は [gruvbox-material](https://github.com/sainnhe/gruvbox-material) を使用）
+（配色は [gruvbox-material](https://github.com/sainnhe/gruvbox-material) を使用）
 
 ## ダウンロード
 
@@ -72,7 +72,8 @@ uv run 'C:\Program Files\FontForgeBuilds\bin\fontforge.exe' -lang=py -script .\u
 ### オプション
 - `--no-fit-win-metrics`：Windows（GDI）で欠けないようにする縮小をせず、元の字形のまま生成します。
   既定では、行の上下（usWinAscent / usWinDescent）からはみ出すベトナム語の大文字などを縮めて収めています。
-- `--ttf-hinting`：TrueType のヒンティング命令を自動生成して付けます（既定は付けません。従来の配布フォントも命令なしです）。
+- `--ttf-hinting`：TrueType のヒンティング命令を自動生成して付けます（既定は付けません）。
+- `--keep-unused-glyphs`：文字からも置換からも届かないグリフを、取り除かずに残します。
 
 ### 生成確認
 生成が成功すると、`dist/`ディレクトリに以下のファイルが作成されます：
@@ -81,7 +82,7 @@ uv run 'C:\Program Files\FontForgeBuilds\bin\fontforge.exe' -lang=py -script .\u
 
 ## Rictyからの変更点
 
-* 英数字に Ubutnu Mono を使用しています
+* 英数字に Ubuntu Mono を使用しています
 * それ以外の文字に やさしさゴシックボールドV2 を使用しています
   * 漢字は、やさしさゴシックボールドV2 と同じ作り方（M+ 1m を少し縮めて角を丸める）で M+ 1m から作り直したものを使用しています
 * 漢字の異体字シーケンス（IVS）263件に対応しています（アプリ側の対応も必要です）
@@ -98,42 +99,23 @@ uv run 'C:\Program Files\FontForgeBuilds\bin\fontforge.exe' -lang=py -script .\u
 
 斜体はおかしくなるので未対応。
 
-## ディレクトリ構成
-
-```
-Utatane/
-├── utatane.py              # メインのフォント生成スクリプト
-├── box_braille.py          # 罫線の不足分と点字を描く
-├── glyph-compare.sh        # グリフ形状比較統合ツール
-├── sourceFonts/            # ソースフォントファイル
-├── fontforge/              # FontForgeサブモジュール（リリース 20251009）
-├── dist/                   # 生成されたフォントの出力先
-├── tmp/                    # 一時ファイル・PDF出力先
-├── test/                   # テスト関連ファイル
-│   ├── font_disp.txt       # フォント表示テスト用文字セット
-│   ├── glyph_data_extractor.py   # グリフデータ抽出（FontForge用）
-│   ├── glyph_visualizer.py       # グリフ可視化（matplotlib用）
-│   └── ... (その他のテストスクリプト)
-├── analysis/               # 文字幅分析スクリプト
-│   ├── README.md
-│   ├── font_analysis.py
-│   └── ... (その他の分析スクリプトなど)
-├── docs/                   # 開発ドキュメント
-│   ├── README.md
-│   ├── character_width_comprehensive_analysis.md    # 文字幅問題包括的分析
-│   ├── font_processing_investigation_report.md     # フォント処理ライブラリ調査
-│   └── ... (その他のドキュメント)
-├── CLAUDE.md               # Claude Code向け開発ガイダンス
-└── README.md               # このファイル
-```
-
 ## 開発者向け情報
 
-### 文字幅問題について
-M+ 1mとの文字幅比較、現行版の修正候補、幅ルールの提案は[文字幅監査と設計方針案](docs/character_width_audit.md)を参照してください。
+| 場所 | 内容 |
+| ---- | ---- |
+| `utatane.py` | フォント生成の本体 |
+| `sourceFonts/` | 合成元のフォント |
+| `dist/` | 生成したフォントの出力先 |
+| `test/` | 生成したフォントの検査 |
+| [`analysis/`](analysis/README.md) | 検査と比較のツール |
+| [`docs/`](docs/README.md) | 仕様、検証手順、調査の記録 |
 
-### 分析ツール
-文字幅の詳細分析を行うスクリプトは `analysis/` ディレクトリに格納されています。使用方法は `analysis/README.md` を参照してください。
+### スクリーンショット
+このページの画像は、生成したフォントから次のコマンドで作り直せます（Edge か Chrome が必要です）。
+
+```bash
+uv run python screenshots/make_screenshot.py
+```
 
 ### リントと整形
 Python の依存は `pyproject.toml` と `uv.lock` で管理しています。リンター・フォーマッターの ruff も開発用依存に含まれています。
