@@ -84,6 +84,7 @@ uv run 'C:\Program Files\FontForgeBuilds\bin\fontforge.exe' -lang=py -script .\u
 * 英数字に Ubutnu Mono を使用しています
 * それ以外の文字に やさしさゴシックボールドV2 を使用しています
   * 漢字は、やさしさゴシックボールドV2 と同じ作り方（M+ 1m を少し縮めて角を丸める）で M+ 1m から作り直したものを使用しています
+* 罫線素片128字と点字256字をすべて半角で収録しています（M+ 1m に無い罫線と点字は図形として描いています）
 * 非HiDPI（非Retina）のWindowsでも文字が欠けません
 
 
@@ -101,6 +102,7 @@ uv run 'C:\Program Files\FontForgeBuilds\bin\fontforge.exe' -lang=py -script .\u
 ```
 Utatane/
 ├── utatane.py              # メインのフォント生成スクリプト
+├── box_braille.py          # 罫線の不足分と点字を描く
 ├── glyph-compare.sh        # グリフ形状比較統合ツール
 ├── sourceFonts/            # ソースフォントファイル
 ├── fontforge/              # FontForgeサブモジュール（リリース 20251009）

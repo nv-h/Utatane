@@ -10,6 +10,7 @@ import unicodedata
 
 import psMat
 
+import box_braille
 import fontforge
 from width_policy import expected_cells
 
@@ -668,6 +669,9 @@ def post_process(_font):
     # 重なりの除去・丸め・変換で、描画に寄与しない輪郭ができることがある
     removed = sum(remove_degenerate_contours(g) for g in _font.glyphs())
     indent_print(f"removed {removed} degenerate contours after removeOverlap/round")
+    # M+ に無い罫線素片と点字を描く。太さと位置は、丸め終わった M+ 由来の罫線に合わせる
+    drawn = box_braille.draw(_font)
+    indent_print(f"drew {drawn} box drawing and braille glyphs")
     # TrueType のヒンティング命令（autoHint / autoInstr）は既定では付けない。
     # これまでは3次曲線のまま autoInstr() を呼んでいたため何も生成されず、
     # 配布フォントは命令なしだった。2次曲線にすると命令が付いて小さいサイズの

@@ -19,7 +19,8 @@ Utataneは、Ubuntu MonoとやさしさゴシックボールドV2を合成した
    - 欧文文字: Ubuntu Monoをそのまま使用
    - 全角文字: やさしさゴシックを縮小して配置（`JP_A_RAT`比率で縮小）
    - 半角カタカナ: やさしさゴシックを縮小して半角幅に調整
-   - 罫線素片(`0x2500-0x257F`): M+フォントを使用、半角化処理
+   - 罫線素片(`0x2500-0x257F`): M+フォントを使用、半角化処理。M+ に無い23字（`╌╍╎╏` `╭╮╯╰` `╱╲╳` `╴`〜`╿`）は `box_braille.py` で描く
+   - 点字(`0x2800-0x28FF`): `box_braille.py` で描く（半角）
    - ブロック要素(`0x2580-0x259F`): M+フォントを使用
 
 3. **幅調整**:
@@ -148,6 +149,13 @@ python test/font_compare.py --visual -f1 v1.2.1_Utatane-Regular -f2 v1.3.0_Utata
 - `apply_width_policy()`: 送り幅を `width_policy.expected_cells()` の方針に合わせる。方針が無い文字（東アジアの幅が A で M+ に無い ≦ ≧ など）も、ラテン文字以外で輪郭がセルからはみ出すものは、92% に縮めてセルの中央に収め直す（Ubuntu Mono 由来のはみ出しは意図したものなので残す）
 - はみ出しの一覧と head の字面範囲（GDI の tmMaxCharWidth になる）は `uv run python analysis/cell_overflow_report.py`（`tmp/cell-overflow/cell_overflow.html`）で確認できます
 
+### 罫線の不足分と点字（`box_braille.py`）
+`post_process()` の中で、丸めと2次曲線への変換が済んだフォントに直接描きます（幅の調整や重なりの除去は通らない）。
+- 線の太さ・中心・端は、フォントに入っている `─ ━ │ ┃` から読む。M+ 側の罫線を変えても、ずれずにつながる
+- 角丸は半角セルに入る最大の円弧（線の中心で半径250）、点字は横2×縦4の丸（間隔250、直径は太い罫線の太さ）
+- 斜線は斜めの隣のセルと同じ幅でつながるよう、セルの左右に少し（約30）はみ出す
+- つながりと点の位置は `test/test_glyphs.py` で検査する
+
 ### 使われないグリフの除去（`prune_unused_glyphs.py`）
 文字（cmap）からも GSUB の置換からも届かないグリフ（やさしさゴシックの縦書き用・旧字形のうち、置換の規則が無くなったものなど約1100個）を、生成後に fontTools の subset で取り除きます。描画はされませんが、head の字面範囲を広げ、ファイルを大きくするためです。名前・OS/2・Mac 用 cmap などは変えません。
 - FontForge の Python には fontTools が無いので、`ttx` と同じ場所（uv の仮想環境）の Python で実行します
@@ -189,6 +197,7 @@ uv run python analysis/release_diff_report.py --current 今回=dist
 - `utatane.py`: メインのフォント生成スクリプト
 - `width_policy.py`: 文字ごとの送り幅（セル数）の方針
 - `prune_unused_glyphs.py`: 使われないグリフを取り除く後処理（fontTools）
+- `box_braille.py`: M+ に無い罫線素片と点字を描く
 - `outline_morph.py`: 輪郭を一様に削る・太らせる・角を丸める道具（距離の等高線）
 - `prepare_mplus_kanji.py`: M+ 1m から漢字の輪郭を作る（`sourceFonts/mplus-1m-*-kanji.ttf`）
 - `repair_regular_kana.py`: -30 のかな系を V2 から作り直す
