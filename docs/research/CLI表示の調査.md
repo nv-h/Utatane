@@ -11,10 +11,12 @@ Polars・pip・tqdm・winget・Claude Code・Codex CLI などが使う文字と�
 比較の HTML（`tmp/cli-display/cli_display.html`）の作り方:
 
 ```bash
+uv run python analysis/build_version.py Utatane_v1.3.2
 uv run python analysis/cli_display_report.py \
-    --version v1.1.0=tmp/releases/Utatane_v1.1.0 \
-    --version v1.2.1=tmp/releases/Utatane_v1.2.1 --version 今回=dist
+    --version v1.3.2=tmp/versions/Utatane_v1.3.2 --version 今回=dist
 ```
+
+配布した版と比べるときは、[リリース](https://github.com/nv-h/Utatane/releases)のアーカイブを展開したディレクトリを `--version` に渡す。
 
 見本は `analysis/cli_samples.json`。「実出力」はライブラリを動かして採ったもの、「公式ソース・スナップショット」は各リポジトリから抜いたもの、「再現」は記号を確かめたうえで手で組んだもの。
 

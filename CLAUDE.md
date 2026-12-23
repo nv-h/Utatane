@@ -12,22 +12,11 @@ Utatane は、Ubuntu Mono（欧文）、やさしさゴシックボールドV2�
 
 ## コマンド
 
-リポジトリ直下で実行する。Windows の FontForge は `C:\Program Files\FontForgeBuilds\bin\fontforge.exe`、Unix 系は `./fontforge/build/bin/fontforge`。
+リポジトリ直下で実行する。
 
-```bash
-# フォント生成（dist/ に出力）
-uv run fontforge -lang=py -script ./utatane.py
-
-# 字形の検査
-fontforge -lang=py -script test/test_glyphs.py
-
-# 送り幅の検査
-uv run python analysis/check_width_policy.py dist/Utatane-Regular.ttf dist/Utatane-Bold.ttf
-
-# リントと整形
-uv run ruff check
-uv run ruff format
-```
+- フォントの生成（`dist/` に出力）: [README のビルド手順](README.md#ビルド手順)
+- 字形と送り幅の検査、前の版との比較: [検証手順](docs/検証手順.md)
+- リントと整形: [README のリントと整形](README.md#リントと整形)
 
 ## 注意
 

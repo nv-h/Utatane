@@ -1,6 +1,6 @@
 """和文のソースの変更（-30 のかな系の修正と、漢字の M+ への置き換え）を前後で比べる HTML を作る。
 
-1. YasashisaGothicBold-V2_-30.ttf の修正: git の参照（既定は HEAD）の -30 と、作業ツリーの -30 で
+1. YasashisaGothicBold-V2_-30.ttf の修正: git の参照（既定は直近のリリースのタグ）の -30 と、作業ツリーの -30 で
    輪郭が変わったグリフを、修正前・修正後・V2（細くする前の Bold。かな系の手本）で並べる
 2. 漢字の置き換え（utatane.py の MPLUS_KANJI）: Regular は -30 と M+ 1m Regular から作った漢字
    （prepare_mplus_kanji.py）、Bold は V2 と M+ 1m Bold から作った漢字を比べ、元の M+ も並べる。
@@ -10,7 +10,7 @@
 
 リポジトリ直下で、uv 経由で実行する:
     uv run python analysis/source_fix_report.py
-    uv run python analysis/source_fix_report.py --before-ref Utatane_v1.3.2
+    uv run python analysis/source_fix_report.py --before-ref HEAD  # コミット前の変更だけを見る
 """
 
 import argparse
@@ -54,6 +54,22 @@ h2{margin-top:2em;border-bottom:2px solid #c9d6d3}h3{margin-top:1.5em}
 .red{fill:#d03b3b}.blue{fill:#2a6fd6}
 table{border-collapse:collapse;background:white}td,th{border:1px solid #d8e1df;padding:3px 10px;text-align:right}
 """
+
+
+def latest_release():
+    """HEAD から辿れる直近のリリースのタグ（フォーク元の Cica のタグは除く）"""
+    result = subprocess.run(
+        ["git", "describe", "--tags", "--abbrev=0", "--match", "Utatane_v*"],
+        cwd=REPO,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode:
+        sys.exit(
+            "リリースのタグが無い（git fetch --tags で取るか、--before-ref で指定する）"
+        )
+    return result.stdout.strip()
 
 
 def git_font(ref, name, work):
@@ -228,7 +244,8 @@ def kanji_section(cards, weight, yasashisa, kanji, mplus, label, top, sample):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
-        "--before-ref", default="HEAD", help="修正前の -30 を取り出す git の参照"
+        "--before-ref",
+        help="修正前の -30 を取り出す git の参照（既定は直近のリリースのタグ）",
     )
     parser.add_argument("--top", type=int, default=60, help="重なりの小さい字の数")
     parser.add_argument("--sample", type=int, default=40, help="無作為に選ぶ字の数")
@@ -238,13 +255,15 @@ def main():
         default=REPO / "tmp" / "source-fix" / "source_fix.html",
     )
     args = parser.parse_args()
+    before_ref = args.before_ref or latest_release()
+    print(f"修正前: {before_ref}", flush=True)
     args.output.parent.mkdir(parents=True, exist_ok=True)
 
-    before = git_font(args.before_ref, REGULAR, args.output.parent)
+    before = git_font(before_ref, REGULAR, args.output.parent)
     after = TTFont(SOURCE / REGULAR)
     bold = TTFont(SOURCE / BOLD)
     cards = Cards()
-    parts = [kana_section(cards, before, after, bold, args.before_ref)]
+    parts = [kana_section(cards, before, after, bold, before_ref)]
     parts.append(
         "<h2>2. 漢字の置き換え（M+ 1m から作った漢字）</h2>"
         "<p>やさしさゴシックボールドV2 の漢字は、M+ の Bold を em の中心付近を基準に約0.976倍し、"
