@@ -1,0 +1,24 @@
+date,track,event,revision,source
+2015-02-06,旧公式配布の第三者ミラー,"oschrenkがTESTFLIGHT 059と旧ライセンスを取り込み",048bd6bc1c0c434aeb9194babcfad8b10f4557f9,https://github.com/oschrenk/mplus-outline-fonts/tree/048bd6bc1c0c434aeb9194babcfad8b10f4557f9
+2015-06-24,Google Fonts,"採用提案で旧ライセンスを議論",,https://github.com/google/fonts/issues/62
+2015-09-14,Google Fonts,"作者の許可を得たTESTFLIGHT 060ベースのOFL派生が最初のコミットから公開",d0dcae43c6c085e962bd49d7436649fb15c24cd7,https://github.com/rayshan/mplus-fonts/tree/d0dcae43c6c085e962bd49d7436649fb15c24cd7
+2016-04-12,Google Fonts,"後にGoogle Fontsで使用された1.061g系の上流日付（保管リポジトリREADMEの記載）",,https://github.com/googlefonts/MPLUS_1P
+2017-10-25,旧公式配布,"TESTFLIGHT 063。Debianのorigアーカイブを計測",,https://deb.debian.org/debian/pool/main/f/fonts-mplus/fonts-mplus_063.orig.tar.xz
+2019-04-23,旧公式配布,"TESTFLIGHT 063a TTF。43書体と同梱旧ライセンスを確認",,https://ftp.jaist.ac.jp/pub/osdn.net/mplus-fonts/62344/
+2019-10-05,旧公式配布,"M+ 1p Glyphs原本。内部に旧ライセンスの許諾文",,https://ftp.jaist.ac.jp/pub/osdn.net/mplus-fonts/62344/mplus-1p-063-NO_REMOVE_OVERLAP.glyphs.zip
+2019-12-07,旧公式配布,"OTF 2パッケージ。063aと同一のUnicode文字集合",,https://ftp.jaist.ac.jp/pub/osdn.net/mplus-fonts/62344/
+2019-12-07T16:28:28+09:00,新世代GitHub,"初回コミット。READMEのみ",9eabc5c04ff2384954b3661d7ae3a66309bbe476,https://github.com/coz-m/MPLUS_FONTS/commit/9eabc5c04ff2384954b3661d7ae3a66309bbe476
+2019-12-09T00:02:21+09:00,新世代GitHub,"最初のMPLUS.glyphs。明示Unicode 67字。旧ライセンスの許諾文を確認できず",471cde99a88a702223cd4d4d8a6e0e64de850c21,https://github.com/coz-m/MPLUS_FONTS/commit/471cde99a88a702223cd4d4d8a6e0e64de850c21
+2019-12-16,旧公式配布,"かな・漢字を外したTTFを追加",,https://ftp.jaist.ac.jp/pub/osdn.net/mplus-fonts/62344/063-WITHOUT_KANA_AND_KANJI.tar.xz
+2020-04-22T19:38:59+09:00,新世代GitHub,"Kanji-Extended.glyphsを追加。明示Unicodeは亜と髙",c71ae6d080a95bbf59eab989c185b7faa923c9b8,https://github.com/coz-m/MPLUS_FONTS/commit/c71ae6d080a95bbf59eab989c185b7faa923c9b8
+2020-04-23T00:33:24+09:00,新世代GitHub,"OSDNの063a由来のKanji-063.glyphsを追加。LFS実体を取得して漢字集合が一致",de521b2d16399dd3646730e09a5ac8ed37d4fd03,https://github.com/coz-m/MPLUS_FONTS/commit/de521b2d16399dd3646730e09a5ac8ed37d4fd03
+2020-05-04T18:35:14+09:00,新世代GitHub,"最初のOFL.txt追加の親コミット。版全体に旧ライセンスの許諾を確認できず",000cf9b794eaa9c694f72e58926f85976f7278f0,https://github.com/coz-m/MPLUS_FONTS/tree/000cf9b794eaa9c694f72e58926f85976f7278f0
+2020-05-04T19:15:39+09:00,新世代GitHub,"到達可能な履歴で最初にルートへOFL.txtを追加。親からフォントデータ差分なし",439cac1876d58a2aa1ba398f2bd05ecd0af4f6bf,https://github.com/coz-m/MPLUS_FONTS/commit/439cac1876d58a2aa1ba398f2bd05ecd0af4f6bf
+2021-03-25T20:57:44+09:00,新世代GitHub,"Kanji availableコミット",0256c7022b7911b95e05d73ca0fd477f0b321ea3,https://github.com/coz-m/MPLUS_FONTS/commit/0256c7022b7911b95e05d73ca0fd477f0b321ea3
+2023-09-03T15:05:23+09:00,旧版の作者保管,"旧OSDN 063aアーカイブをobsoleteへ追加",71d438c798d063cc6fdae8d2864bc48f2d3d06ad,https://github.com/coz-m/MPLUS_FONTS/commit/71d438c798d063cc6fdae8d2864bc48f2d3d06ad
+2024-08-04T15:35:02+09:00,旧版の作者保管,"旧ライセンス063bを追加。作者のコミット説明はType-2 U+FF76の幅修正",b174f3a50eb60800bd033797d047887bad2b83f0,https://github.com/coz-m/MPLUS_FONTS/commit/b174f3a50eb60800bd033797d047887bad2b83f0
+2024-11-28T16:37:23+09:00,旧版の作者保管,"063aアーカイブをmasterから削除",53da03b383e9fdc79c59b88861ffe71393b034a0,https://github.com/coz-m/MPLUS_FONTS/commit/53da03b383e9fdc79c59b88861ffe71393b034a0
+2026-03-27T17:48:32+09:00,旧ソースの作者保管,"旧SVG・AI・codemap・ビルド資材をobsoleteへ追加",fae9f1968ef956fee8e3eceb4d5488c4177da1d3,https://github.com/coz-m/MPLUS_FONTS/commit/fae9f1968ef956fee8e3eceb4d5488c4177da1d3
+2026-03-30T11:22:24-07:00,旧ソースのGoogle Fonts保管,"別リポジトリに旧ソースと063bを収録。同一のGit blob",7caa96d1a9979bd016d24683fbce729de7c6688c,https://github.com/googlefonts/MPLUS_1P/commit/7caa96d1a9979bd016d24683fbce729de7c6688c
+2026-03-31T14:34:58-07:00,旧版の作者保管,"063bアーカイブと旧作業ツリーをmasterから削除",c0ac30433bebe70a45f68fa6b737118a0cc1197a,https://github.com/coz-m/MPLUS_FONTS/commit/c0ac30433bebe70a45f68fa6b737118a0cc1197a
+2026-12-05T14:04:16+09:00,旧版の作者保管,"063aというディレクトリ名で再掲載。43 TTFはすべて063bと同一",43c1ea93d7de7852217f4ea9952c3ad7b87849ac,https://github.com/coz-m/MPLUS_FONTS/commit/43c1ea93d7de7852217f4ea9952c3ad7b87849ac
