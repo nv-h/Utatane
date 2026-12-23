@@ -3,6 +3,8 @@ name = "utatane-tools"
 version = "0.1.0"
 description = "Utataneフォントの生成・検証用ツール"
 readme = "README.md"
+# 開発に使う版は .python-version で決める。ruff はこの下限に合わせて整形するので、3.14 以上にすると、
+# FontForge の Python（3.12）で動かすスクリプトの except の括弧が外れて動かなくなる。
 requires-python = ">=3.13"
 dependencies = [
     "fonttools>=4.68.0",
